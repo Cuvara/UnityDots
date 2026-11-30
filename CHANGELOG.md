@@ -20,6 +20,7 @@ CI third-party pins: VContainer 1.16.9 -> 1.18.0, UniTask 2.5.10 -> 2.5.11, Mess
 
 ### Changed
 
+- **CI: `game-ci/unity-test-runner` v4.3.2** (pinned by SHA). Unity 6.6+ editors need 1 GiB of shared memory, and v4.3.2 runs the container with `--shm-size=1025m`; on v4.3.1 every Unity job aborted at startup with "Insufficient shared memory", reported as a license activation error.
 - **Unity 6000.6.7f1 / Entities 6.6.** `package.json` requires `unity` 6000.6 and depends on
   `com.unity.entities` 6.6.0 (was 1.4.8), `com.unity.burst` 2.0.0 (was 1.8.30),
   `com.unity.collections` 6.6.0 (was 2.6.8) and `com.unity.mathematics` 1.4.0 (was 1.3.2). README,
