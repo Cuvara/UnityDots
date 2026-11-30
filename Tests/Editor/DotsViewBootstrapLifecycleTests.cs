@@ -256,7 +256,7 @@ namespace Cuvara.DOTS.Tests.Editor
                 Assert.IsFalse(buffer.Entries.IsCreated, $"cycle {cycle}: the overlay list was disposed with the world");
             }
 
-            var strays = System.Array.FindAll(Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None), g => g.name == "goblin");
+            var strays = System.Array.FindAll(Object.FindObjectsByType<GameObject>(), g => g.name == "goblin");
             Assert.AreEqual(0, strays.Length, "no view GameObject outlived its world");
         }
     }

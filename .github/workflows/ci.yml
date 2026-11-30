@@ -166,10 +166,10 @@ jobs:
           {
             "dependencies": {
               "com.cuvara.dots": "file:../package",
-              "com.unity.entities": "1.4.8",
-              "com.unity.burst": "1.8.30",
-              "com.unity.collections": "2.6.8",
-              "com.unity.mathematics": "1.3.2",
+              "com.unity.entities": "6.6.0",
+              "com.unity.burst": "2.0.0",
+              "com.unity.collections": "6.6.0",
+              "com.unity.mathematics": "1.4.0",
               "com.rpgmmo.shared-gamelogic": "https://github.com/Cuvara/rpg-mmo-server.git?path=/backend/gameserver-dotnet/Shared.GameLogic#sgl-v0.7.0"
             },
             "testables": ["com.cuvara.dots"]
@@ -192,14 +192,8 @@ jobs:
       # one builds, which is why the assertions below differ per configuration.
       - name: Import samples so they are compiled
         run: |
-          # Copy each sample individually. StressBenchmark is excluded because it
-          # defines an inline IViewAssetProvider implementation whose asmdef reference
-          # to Cuvara.DOTS.Runtime does not resolve when samples are bare-copied into
-          # Assets/ in the CI test project (the assembly resolves in a real project
-          # where the package is installed via Package Manager, not copied).
           for sample in package/Samples~/*/; do
             name=$(basename "$sample")
-            if [ "$name" = "StressBenchmark" ]; then continue; fi
             cp -r "$sample" "Assets/$name"
           done
 
@@ -210,7 +204,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.9f1
+          unityVersion: 6000.6.7f1
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Test Results (netcode absent)
@@ -318,10 +312,10 @@ jobs:
             "dependencies": {
               "com.cuvara.dots": "file:../package",
               "com.cuvara.netcode": "https://github.com/Cuvara/Netcode.git#v0.50.0",
-              "com.unity.entities": "1.4.8",
-              "com.unity.burst": "1.8.30",
-              "com.unity.collections": "2.6.8",
-              "com.unity.mathematics": "1.3.2",
+              "com.unity.entities": "6.6.0",
+              "com.unity.burst": "2.0.0",
+              "com.unity.collections": "6.6.0",
+              "com.unity.mathematics": "1.4.0",
               "com.rpgmmo.shared-gamelogic": "https://github.com/Cuvara/rpg-mmo-server.git?path=/backend/gameserver-dotnet/Shared.GameLogic#sgl-v0.7.0"
             },
             "scopedRegistries": [
@@ -351,14 +345,8 @@ jobs:
       # one builds, which is why the assertions below differ per configuration.
       - name: Import samples so they are compiled
         run: |
-          # Copy each sample individually. StressBenchmark is excluded because it
-          # defines an inline IViewAssetProvider implementation whose asmdef reference
-          # to Cuvara.DOTS.Runtime does not resolve when samples are bare-copied into
-          # Assets/ in the CI test project (the assembly resolves in a real project
-          # where the package is installed via Package Manager, not copied).
           for sample in package/Samples~/*/; do
             name=$(basename "$sample")
-            if [ "$name" = "StressBenchmark" ]; then continue; fi
             cp -r "$sample" "Assets/$name"
           done
 
@@ -369,7 +357,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.9f1
+          unityVersion: 6000.6.7f1
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Test Results (netcode present)
@@ -456,10 +444,10 @@ jobs:
           {
             "dependencies": {
               "com.cuvara.dots": "file:../package",
-              "com.unity.entities": "1.4.8",
-              "com.unity.burst": "1.8.30",
-              "com.unity.collections": "2.6.8",
-              "com.unity.mathematics": "1.3.2"
+              "com.unity.entities": "6.6.0",
+              "com.unity.burst": "2.0.0",
+              "com.unity.collections": "6.6.0",
+              "com.unity.mathematics": "1.4.0"
             },
             "testables": ["com.cuvara.dots"]
           }
@@ -481,14 +469,8 @@ jobs:
       # one builds, which is why the assertions below differ per configuration.
       - name: Import samples so they are compiled
         run: |
-          # Copy each sample individually. StressBenchmark is excluded because it
-          # defines an inline IViewAssetProvider implementation whose asmdef reference
-          # to Cuvara.DOTS.Runtime does not resolve when samples are bare-copied into
-          # Assets/ in the CI test project (the assembly resolves in a real project
-          # where the package is installed via Package Manager, not copied).
           for sample in package/Samples~/*/; do
             name=$(basename "$sample")
-            if [ "$name" = "StressBenchmark" ]; then continue; fi
             cp -r "$sample" "Assets/$name"
           done
 
@@ -499,7 +481,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.9f1
+          unityVersion: 6000.6.7f1
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Test Results (no optional packages)
@@ -582,11 +564,11 @@ jobs:
           {
             "dependencies": {
               "com.cuvara.dots": "file:../package",
-              "com.unity.entities": "1.4.8",
-              "com.unity.burst": "1.8.30",
-              "com.unity.collections": "2.6.8",
-              "com.unity.mathematics": "1.3.2",
-              "com.unity.physics": "1.4.7"
+              "com.unity.entities": "6.6.0",
+              "com.unity.burst": "2.0.0",
+              "com.unity.collections": "6.6.0",
+              "com.unity.mathematics": "1.4.0",
+              "com.unity.physics": "6.6.0"
             },
             "testables": ["com.cuvara.dots"]
           }
@@ -605,7 +587,6 @@ jobs:
         run: |
           for sample in package/Samples~/*/; do
             name=$(basename "$sample")
-            if [ "$name" = "StressBenchmark" ]; then continue; fi
             cp -r "$sample" "Assets/$name"
           done
 
@@ -616,7 +597,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.9f1
+          unityVersion: 6000.6.7f1
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Test Results (physics present)
@@ -686,15 +667,15 @@ jobs:
             "dependencies": {
               "com.cuvara.dots": "file:../package",
               "com.cuvara.netcode": "https://github.com/Cuvara/Netcode.git#v0.50.0",
-              "com.unity.entities": "1.4.8",
-              "com.unity.burst": "1.8.30",
-              "com.unity.collections": "2.6.8",
-              "com.unity.mathematics": "1.3.2",
+              "com.unity.entities": "6.6.0",
+              "com.unity.burst": "2.0.0",
+              "com.unity.collections": "6.6.0",
+              "com.unity.mathematics": "1.4.0",
               "com.rpgmmo.shared-gamelogic": "https://github.com/Cuvara/rpg-mmo-server.git?path=/backend/gameserver-dotnet/Shared.GameLogic#sgl-v0.7.0",
-              "jp.hadashikick.vcontainer": "1.16.9",
-              "com.cysharp.unitask": "2.5.10",
-              "com.cysharp.messagepipe": "1.8.1",
-              "com.cysharp.messagepipe.vcontainer": "1.8.1"
+              "jp.hadashikick.vcontainer": "1.18.0",
+              "com.cysharp.unitask": "2.5.11",
+              "com.cysharp.messagepipe": "1.8.2",
+              "com.cysharp.messagepipe.vcontainer": "1.8.2"
             },
             "scopedRegistries": [
               {
@@ -720,7 +701,6 @@ jobs:
         run: |
           for sample in package/Samples~/*/; do
             name=$(basename "$sample")
-            if [ "$name" = "StressBenchmark" ]; then continue; fi
             cp -r "$sample" "Assets/$name"
           done
 
@@ -731,7 +711,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.9f1
+          unityVersion: 6000.6.7f1
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Test Results (full stack)
@@ -799,14 +779,14 @@ jobs:
           {
             "dependencies": {
               "com.cuvara.dots": "file:../package",
-              "com.unity.entities": "1.4.8",
-              "com.unity.burst": "1.8.30",
-              "com.unity.collections": "2.6.8",
-              "com.unity.mathematics": "1.3.2",
+              "com.unity.entities": "6.6.0",
+              "com.unity.burst": "2.0.0",
+              "com.unity.collections": "6.6.0",
+              "com.unity.mathematics": "1.4.0",
               "com.frostbun.unit.pooling": "1.1.2",
               "com.frostbun.unit.resourcemanagement": "1.1.1",
-              "com.cysharp.unitask": "2.5.10",
-              "jp.hadashikick.vcontainer": "1.16.9"
+              "com.cysharp.unitask": "2.5.11",
+              "jp.hadashikick.vcontainer": "1.18.0"
             },
             "scopedRegistries": [
               {
@@ -832,7 +812,6 @@ jobs:
         run: |
           for sample in package/Samples~/*/; do
             name=$(basename "$sample")
-            if [ "$name" = "StressBenchmark" ]; then continue; fi
             cp -r "$sample" "Assets/$name"
           done
 
@@ -843,7 +822,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.9f1
+          unityVersion: 6000.6.7f1
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Test Results (GameFoundation present)

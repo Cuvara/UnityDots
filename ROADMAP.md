@@ -49,7 +49,7 @@ Two rules constrain everything below.
 | Client-side prediction driver | 0.13.0 – 0.23.0 | implemented, in client | `LocalPredictionSystem`, `PredictedTransform`, `DotsPredictionBootstrap`. |
 | Remote interpolation in ECS | 0.24.0 | implemented, in client | `SetStateAtTick`, `SnapshotSample`, `InterpolationClockSystem`, `RemoteInterpolationSystem` calling netcode's `SnapshotInterpolation`. |
 | Networked Prediction sample | 0.14.0 | sample-only | End-to-end against a live backend; overlay of server vs drawn position. |
-| Stress Benchmark sample | 0.25.0 | sample-only, **excluded from CI**; no results recorded | Tier ramp is configuration, not a measurement. |
+| Stress Benchmark sample | 0.25.0, compile fixes 0.34.0 | sample-only, **compiled by CI since 0.34.0** (excluded before); no results recorded | Tier ramp is configuration, not a measurement. |
 | Physics helpers | 0.26.0 / 0.26.1 | implemented, untested, not in CI | `PhysicsBodyFactory`, `SpatialQuery`, `PhysicsMovementBridge` (no installer). **No collision/trigger collector** — `EntityCollision`/`EntityTriggerEvent` are data-contract-only. |
 | View overlay feed | 0.26.0; contract + helpers on `feat/matrix-events` | implemented (13 tests), sample consumer; not in client | `ViewOverlayAnchor` → `ViewOverlayBuffer` via `ViewOverlaySystem` (no longer stale on empty set; entries carry `Entity`); `ViewOverlayProjection` + `ViewOverlayReconciler<T>` implement the consumer contract in `Documentation~/MINIMAP-OVERLAY.md`. Host owns camera and UI. |
 | Editor debug window | 0.26.0 | implemented, untested | Window › Cuvara › DOTS View Debug. |
@@ -104,6 +104,12 @@ behaviour**; they will be updated when those branches merge.
   have no tests and no CI row.** They are compile-checked by the client project only.
 - **`.meta` files are load-bearing.** A git-URL install lands in `Library/PackageCache`, which Unity
   treats as immutable; a new file without a `.meta` is silently ignored. CI checks this.
+- **Managed components are deprecated in Entities 6.6** (0.34.0, Unity 6000.6.7f1).
+  `EntityManager.AddComponentObject`/`GetComponentObject`, `SystemAPI.ManagedAPI` and class
+  `IComponentData` `GetSingleton` raise 67 distinct CS0618 warnings (50 call sites) across `Runtime`, `Runtime.Netcode`,
+  `Runtime.Netcode.Prediction`, `Runtime.Physics`, `Editor/EntityViewDebugWindow.cs` and the
+  HybridViews and PhaseBShowcase samples. They compile and work; migrating to `UnityObjectRef` and
+  unmanaged singletons is a separate change.
 - **Two `PrimitiveViewAssetProvider` copies** exist under `Samples~/` plus a third in the client.
   Deliberate (samples must be self-contained) but worth knowing when one is fixed.
 
