@@ -2,8 +2,10 @@
 
 What is in `com.cuvara.dots` **as of the source on this branch (0.27.1 + `feat/matrix-events`)**,
 classified by how far each feature actually goes. Written from the tree, cross-checked against the
-consuming client (`IndieRPGMMOAdventure`, Unity 6000.3.9f1, manifest pin
-`https://github.com/Cuvara/UnityDots.git#v0.27.1`) and the CI workflow. Where an earlier README,
+consuming client (`IndieRPGMMOAdventure`, then on Unity 6000.3.9f1, manifest pin
+`https://github.com/Cuvara/UnityDots.git#v0.27.1`) and the CI workflow. Since 0.34.0 the package
+targets Unity **6000.6.7f1** (floor 6000.6) and the Entities 6.6 package line; §3 and §4 below
+describe that line. Where an earlier README,
 ROADMAP or CHANGELOG line says more than the source does, **the source wins and the line is
 corrected here**.
 
@@ -50,13 +52,13 @@ Two things this file separates on purpose:
 | View overlay feed (`ViewOverlayAnchor`, `ViewOverlayBuffer`, `ViewOverlaySystem`, `ViewOverlayProjection`, `ViewOverlayReconciler<T>`, `IViewOverlayPresenter<T>`) | **implemented on this branch** — producer no longer goes stale on empty set, entries carry `Entity`, consumer contract (world→screen owner, behind-camera, distance, cadence, recycling) specified and helper-implemented; host owns camera + UI | `Runtime/Views` | `ViewOverlayConsumerTests` (13), `ViewOverlayAnchorTests` (5) | not used; sample consumer `HudOverlaysSample` |
 | Minimap module (`MinimapMarker`, `MinimapEntry`, `MinimapBuffer`, `MinimapPlane`, `MinimapDataSystem`, `MinimapBootstrap`) + netcode marking (`IMinimapCategoryResolver`, `TypeMinimapCategoryResolver`) | **implemented on this branch** — was data-contract-only in 0.27.1; covers only marked entities (mirrors on the netcode path ⇒ only what the server replicated); buffer never stale; native list owned by the module | `Runtime/Views/Minimap*.cs`, `Runtime.Netcode/*MinimapCategoryResolver.cs` | `MinimapModuleTests` (19), `NetworkMinimapTests` (4) | not used; sample consumer `HudOverlaysSample` |
 | Camera follow (`CameraFollowSystem`, `CameraFollowConfig`, `CameraFollowTarget`) | implemented system, **no installer** (`[DisableAutoCreation]`, not created by any bootstrap); `Camera.main` only; **in progress on `feat/bootstrap-config` (D04/D09)** | `Runtime/Views/CameraFollow*.cs` | none | not used |
-| Physics helpers (`PhysicsBodyFactory`, `ColliderLibrary`, `PhysicsBodyValidation`, `SpatialQuery`) | implemented, tested in the **physics present** CI row | `Runtime.Physics` | `PhysicsBodyFactoryTests` (10), `ColliderLibraryTests` (6) | compiles in client (physics 1.4.7 present); no call site |
+| Physics helpers (`PhysicsBodyFactory`, `ColliderLibrary`, `PhysicsBodyValidation`, `SpatialQuery`) | implemented, tested in the **physics present** CI row | `Runtime.Physics` | `PhysicsBodyFactoryTests` (10), `ColliderLibraryTests` (6) | compiles in client (physics 6.6.0 on the 6000.6.7f1 line); no call site |
 | `PhysicsMovementBridge` + `PhysicsMovementBootstrap` | implemented, installer, one-integrator rule (`PhysicsDrivenMovement`) | `Runtime.Physics` | `PhysicsMovementBootstrapTests` (6), `PhysicsBodyFactoryTests` | not used |
 | Collision/trigger events (`EntityCollision`, `EntityTriggerEvent`, `PhysicsContactTracker`, `PhysicsEventCollectorSystem`, `PhysicsEventsBootstrap`) | implemented — enter/stay/exit per pair, identity `Entity` index **and** version | `Runtime.Physics` | `PhysicsContactTrackerTests` (11), `PhysicsEventsBootstrapTests` (8, real pipeline) | not used |
 | Editor debug window (`EntityViewDebugWindow`) | implemented, untested | `Editor` | none | available |
 | Hybrid Views sample (scene, `OrbitMotionSystem`, sample `PrimitiveViewAssetProvider`) | sample-only; **compiled in every CI row**, not run | `Samples~/HybridViews` | compile gate only | — |
 | Networked Prediction sample (+ lifecycle log) | sample-only; compiled in the netcode CI row, runs only against a live backend | `Samples~/NetworkedPrediction` | compile gate only | — |
-| Stress Benchmark sample | sample-only; **excluded from CI import**; the "100 → 100M entities" ramp is a *configured tier list*, not a measured result | `Samples~/StressBenchmark` | none | — |
+| Stress Benchmark sample | sample-only; **imported and compiled by CI since 0.34.0** (no `defineConstraints`; its physics path is gated by `DOTS_PHYSICS`), not run; the "100 → 100M entities" ramp is a *configured tier list*, not a measured result | `Samples~/StressBenchmark` | compile gate only | — |
 | 2D tile data / LOS queries; `SpriteRenderer` sorting application | planned | — | — | — |
 | Collision/trigger collector; culling/LOD; spawn budget; 2D sorting application | planned (D07, E01, E02, E07) | — | — | — |
 
@@ -69,7 +71,7 @@ or publishes, who owns what, and how it is torn down.
 
 | | |
 |---|---|
-| Dependencies | `com.unity.entities` 1.4.8, `com.unity.burst` 1.8.30, `com.unity.collections` 2.6.8, `com.unity.mathematics` 1.3.2 (+ `Unity.Transforms` from Entities). Nothing else, and CI's `no optional packages` row proves it. |
+| Dependencies | `com.unity.entities` 6.6.0, `com.unity.burst` 2.0.0, `com.unity.collections` 6.6.0, `com.unity.mathematics` 1.4.0 (+ `Unity.Transforms` from Entities). Nothing else, and CI's `no optional packages` row proves it. |
 | Installation | `DotsViewBootstrap.Install(world, registry)` — publishes `EntityViewRegistryReference`, creates the whole group tree and the view systems. `DotsSimulationBootstrap.InstallSimulationSystems(world)` — simulation systems, independent of views. `ViewConfigCatalog.Build(library)` then `catalog.Install(world)` — publishes `ViewConfigTableReference`. All three are idempotent. |
 | Update groups | `NetcodeSystemGroup` › `SnapshotApplyGroup`, `PredictionSystemGroup`; `ProvisioningSystemGroup` (empty) — in `InitializationSystemGroup`. `GameplaySystemGroup` › `MovementSystemGroup`, `LifecycleSystemGroup`, `DotsEndSimulationCommandBufferSystem` — in `SimulationSystemGroup`, before `TransformSystemGroup`. `ViewSystemGroup` › `ViewInterpolationGroup`, `ViewLifecycleGroup` (despawn → spawn), `ViewTransformSyncGroup` (sync → overlay) — in `PresentationSystemGroup`. Every group and system is `[DisableAutoCreation]`; the groups are the public ordering contract, the systems are `internal`. |
 | Singletons | Requires: `EntityViewRegistryReference` (managed; every view system `RequireForUpdate`s it). Optional: `ViewConfigTableReference` (bare-key path works without it). Published lazily: `ViewOverlayBuffer` (managed, created by `ViewOverlaySystem` on first update; native list disposed in its `OnDestroy`). `CameraFollowConfig` is published by `CameraFollowBootstrap`; `MinimapBuffer` by `MinimapBootstrap` (module `Minimap`, Session scope; native list released by `Uninstall` or by `MinimapDataSystem.OnDestroy`, idempotently). |
@@ -138,7 +140,7 @@ Untested; the chunk-provisioner panel is a placeholder that tells you to expose 
 ## 4. Tested configurations
 
 Source of truth: `.github/workflows/ci.yml`, `.github/scripts/assert_test_floors.py`,
-`.github/scripts/inventory_assemblies.py`. Every row runs Unity **6000.3.9f1** on `ubuntu-latest`
+`.github/scripts/inventory_assemblies.py`. Every row runs Unity **6000.6.7f1** on `ubuntu-latest`
 via `game-ci/unity-test-runner`, `testMode: all` (EditMode + PlayMode), Mono scripting backend,
 and:
 
@@ -154,9 +156,9 @@ and:
 | **no optional packages** | — (four Unity pins) | `Runtime`, `Editor` | `Netcode`, `.Prediction`, `GameLogic`, `Physics`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics, DI == 0 | `results-core-only` |
 | **netcode absent** | `com.rpgmmo.shared-gamelogic` `sgl-v0.7.0` | `GameLogic` | `Netcode`, `.Prediction`, `Physics`, `DI`, `GameFoundation` | + GameLogic ≥ 41; Netcode, Prediction, Physics, DI == 0 | `results-without-netcode` |
 | **netcode present** | `com.cuvara.netcode` **`v0.50.0`**, `sgl-v0.7.0`, OpenUPM scope (netcode's own UniTask/VContainer/NuGet) | `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | + Netcode ≥ 120, Prediction ≥ 37; Physics == 0. `DI` **observed only** (VContainer arrives through netcode; MessagePipe does not) | `results-with-netcode` |
-| **physics present** | `com.unity.physics` **1.4.7** | `Physics`, `Tests.Physics` | `Netcode`, `.Prediction`, `GameLogic`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, **Physics ≥ 35**; others == 0 | `results-with-physics` |
-| **full stack** | netcode `v0.50.0`, `sgl-v0.7.0`, VContainer 1.16.9, MessagePipe 1.8.1 (+ `.vcontainer`), UniTask 2.5.10 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 41, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
-| **GameFoundation present** | `com.frostbun.unit.pooling` 1.1.2, `.resourcemanagement` 1.1.1, UniTask 2.5.10, VContainer 1.16.9 (OpenUPM `com.frostbun`) | `GameFoundation` | `Netcode`, `.Prediction`, `GameLogic`, `Physics` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics == 0. **No test assembly** — presence is the whole assertion | `results-with-gamefoundation` |
+| **physics present** | `com.unity.physics` **6.6.0** | `Physics`, `Tests.Physics` | `Netcode`, `.Prediction`, `GameLogic`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, **Physics ≥ 35**; others == 0 | `results-with-physics` |
+| **full stack** | netcode `v0.50.0`, `sgl-v0.7.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 41, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
+| **GameFoundation present** | `com.frostbun.unit.pooling` 1.1.2, `.resourcemanagement` 1.1.1, UniTask 2.5.11, VContainer 1.18.0 (OpenUPM `com.frostbun`) | `GameFoundation` | `Netcode`, `.Prediction`, `GameLogic`, `Physics` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics == 0. **No test assembly** — presence is the whole assertion | `results-with-gamefoundation` |
 
 Pins mirror the client project's `packages-lock.json` and are part of the configuration under
 test; bump them together with the client (see `RELEASE.md › Compatibility evidence`).
@@ -175,7 +177,9 @@ test; bump them together with the client (see `RELEASE.md › Compatibility evid
 
 Samples: `HybridViews` must compile in every row; `NetworkedPrediction` must compile in the two
 netcode rows and must be **absent** in the other four (its `defineConstraints` are under test);
-`StressBenchmark` is not imported by CI at all.
+`StressBenchmark` is imported with the others since 0.34.0 and must compile (before 0.34.0 it was
+excluded, and it did not compile: an outdated `IViewAssetProvider` implementation and no `Unity.Physics`
+asmdef reference).
 
 **Still not tested anywhere in CI:** `Cuvara.DOTS.GameFoundation` at runtime (compiled only — its
 provider needs a live `IAssetsManager`), `Cuvara.DOTS.Editor` (compiled only), MessagePipe

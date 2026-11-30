@@ -247,7 +247,7 @@ presence of `Library/ScriptAssemblies/Cuvara.DOTS.Tests.Editor.dll`, not by the 
 
 ## Tested configurations
 
-Unity **6000.3.9f1**, Linux, Mono, EditMode + PlayMode, via `game-ci/unity-test-runner`. Three rows,
+Unity **6000.6.7f1** (Entities 6.6 line), Linux, Mono, EditMode + PlayMode, via `game-ci/unity-test-runner`. Three rows,
 each asserting a **test-count floor per assembly** (a green run over zero tests fails):
 
 | Row | Extra packages | Netcode/Prediction/GameLogic test assemblies |
@@ -284,16 +284,16 @@ pair. The full process, the assembly-gate rules and the compatibility-evidence f
 
 ## Requirements
 
-- Unity 6000.3 or newer
+- Unity 6000.6 or newer (tested on 6000.6.7f1)
 
 Resolved automatically via `package.json`:
 
 | Package | Version |
 |---|---|
-| `com.unity.entities` | 1.4.8 |
-| `com.unity.burst` | 1.8.30 |
-| `com.unity.collections` | 2.6.8 |
-| `com.unity.mathematics` | 1.3.2 |
+| `com.unity.entities` | 6.6.0 |
+| `com.unity.burst` | 2.0.0 |
+| `com.unity.collections` | 6.6.0 |
+| `com.unity.mathematics` | 1.4.0 |
 
 Optional, resolved by your project:
 
@@ -304,7 +304,7 @@ Optional, resolved by your project:
 | `jp.hadashikick.vcontainer` | `Cuvara.DOTS.DI` | `CUVARA_DOTS_VCONTAINER` |
 | `com.cysharp.messagepipe` | MessagePipe forwarding inside `Cuvara.DOTS.DI` | `CUVARA_DOTS_MESSAGEPIPE` |
 | UniT pooling + resources, UniTask | `Cuvara.DOTS.GameFoundation` | `CUVARA_DOTS_UNIT_*`, `CUVARA_DOTS_UNITASK` |
-| `com.unity.physics` ≥ 1.0.0 | `Cuvara.DOTS.Physics` | `CUVARA_DOTS_PHYSICS` |
+| `com.unity.physics` ≥ 1.0.0 (CI and the 6.6 line: 6.6.0) | `Cuvara.DOTS.Physics` | `CUVARA_DOTS_PHYSICS` |
 
 ## Documentation
 

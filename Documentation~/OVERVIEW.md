@@ -80,12 +80,15 @@ bodies, collider ownership, one-integrator rule and enter/stay/exit events — `
 
 ## Dependencies
 
+Unity 6000.6 or newer — tested on **6000.6.7f1** with the Entities 6.6 package line.
+
 | Package | Version | Required? |
 |---------|---------|-----------|
-| `com.unity.entities` | 1.4.8 | Yes |
-| `com.unity.burst` | 1.8.30 | Yes |
-| `com.unity.collections` | 2.6.8 | Yes |
-| `com.unity.mathematics` | 1.3.2 | Yes |
+| `com.unity.entities` | 6.6.0 | Yes |
+| `com.unity.burst` | 2.0.0 | Yes |
+| `com.unity.collections` | 6.6.0 | Yes |
+| `com.unity.mathematics` | 1.4.0 | Yes |
 | `com.cuvara.netcode` | >= 0.31.0 | Optional |
 | `com.rpgmmo.shared-gamelogic` | any | Optional |
 | VContainer | any | Optional |
+| `com.unity.physics` | 6.6.0 (≥ 1.0.0 enables the assembly) | Optional |
