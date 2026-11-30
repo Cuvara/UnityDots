@@ -7,9 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-11-30
+
+Ports the package to Unity 6000.6.7f1 and the Entities 6.6 package line. Minor, not patch: the
+editor floor moves from 6000.3 to 6000.6, so a project still on 6000.3 cannot take this version.
+
+Compatibility: Unity 6000.6.7f1 (floor 6000.6); `com.unity.entities` 6.6.0, `com.unity.collections`
+6.6.0, `com.unity.burst` 2.0.0, `com.unity.mathematics` 1.4.0, `com.unity.physics` 6.6.0 (optional);
+netcode v0.50.0 (CI pin moved from v0.49.0); sgl-v0.7.0 (unchanged); `com.frostbun.*` (unchanged).
+CI third-party pins: VContainer 1.16.9 -> 1.18.0, UniTask 2.5.10 -> 2.5.11, MessagePipe (+ `.vcontainer`)
+1.8.1 -> 1.8.2.
+
+### Changed
+
+- **CI: the netcode rows pin `com.cuvara.netcode` v0.52.0** (was v0.50.0). v0.50.0 declares a UniTask that does not compile on Unity 6000.6 (obsolete TreeView API, CS0619), so the "netcode present" row, which hand-feeds nothing, failed; v0.52.0 declares UniTask 2.5.11.
+- **CI: `game-ci/unity-test-runner` v4.3.2** (pinned by SHA). Unity 6.6+ editors need 1 GiB of shared memory, and v4.3.2 runs the container with `--shm-size=1025m`; on v4.3.1 every Unity job aborted at startup with "Insufficient shared memory", reported as a license activation error.
+- **Unity 6000.6.7f1 / Entities 6.6.** `package.json` requires `unity` 6000.6 and depends on
+  `com.unity.entities` 6.6.0 (was 1.4.8), `com.unity.burst` 2.0.0 (was 1.8.30),
+  `com.unity.collections` 6.6.0 (was 2.6.8) and `com.unity.mathematics` 1.4.0 (was 1.3.2). README,
+  `OVERVIEW.md`, `SUPPORT-MATRIX.md` and `RELEASE.md` name the new line.
+- **No gameplay or scheduling change.** The measured Schedule vs ScheduleParallel thresholds in
+  `ParallelScheduling` are unchanged; no Entities 6.6 API forced a change to them.
+
+### Fixed
+
+- **Stress Benchmark sample compiles.** Its `PrimitiveViewProvider` now implements the current
+  `IViewAssetProvider` (async prewarm/acquire, per-key release, pooled return) and is passed to
+  `EntityViewRegistry`; added the missing `Cuvara.DOTS.Provisioning` using and the `Unity.Physics`
+  asmdef reference for the `DOTS_PHYSICS` path.
+- **`DotsViewBootstrapLifecycleTests`** calls `Object.FindObjectsByType<GameObject>()` without the
+  `FindObjectsSortMode` argument; 6000.6 deprecates that overload and `FindObjectsSortMode`
+  (CS0618).
+
 ### CI
 
 - Updated the netcode-present and full-stack CI pins to `com.cuvara.netcode` v0.50.0; `sgl-v0.7.0` remains unchanged.
+- Every row runs Unity 6000.6.7f1 (was 6000.3.9f1) with the 6.6 package pins; the physics row pins
+  `com.unity.physics` 6.6.0 (was 1.4.7); the full-stack and GameFoundation rows pin VContainer
+  1.18.0, UniTask 2.5.11 and MessagePipe 1.8.2.
+- CI now imports the Stress Benchmark sample with the other samples (it was excluded because it did
+  not compile).
+
+### Known follow-up
+
+- **Entities 6.6 deprecates managed components**: `EntityManager.AddComponentObject` /
+  `GetComponentObject`, `SystemAPI.ManagedAPI` and `GetSingleton` on a class `IComponentData`. This
+  release builds with 67 distinct CS0618 warnings (50 call sites) in `Runtime` (`Modules/DotsModules.cs`,
+  `Views/*Bootstrap.cs`, `Views/*System.cs`), `Runtime.Netcode`, `Runtime.Netcode.Prediction`,
+  `Runtime.Physics`, `Editor/EntityViewDebugWindow.cs`, two `Tests/Editor` files and the HybridViews
+  and PhaseBShowcase samples. They compile and work; migrating them to `UnityObjectRef` and unmanaged singletons is a
+  separate change.
 
 ## [0.33.0] - 2026-10-24
 

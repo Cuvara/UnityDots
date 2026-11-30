@@ -64,7 +64,9 @@ other twice; see the header of `.github/workflows/ci.yml`).
 ## 4. Compatibility evidence
 
 A statement that version X of this package works with version Y of a dependency is recorded, not
-remembered. The record is:
+remembered. The record is (the 0.28.0 example below is historical; the current line is Unity
+6000.6.7f1, Entities/Collections/Physics 6.6.0, Burst 2.0.0, Mathematics 1.4.0, VContainer 1.18.0,
+UniTask 2.5.11, MessagePipe 1.8.2):
 
 ```
 package:        com.cuvara.dots v0.28.0  (tag → commit 8b5822f)

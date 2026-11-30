@@ -1,5 +1,9 @@
 namespace Cuvara.DOTS.Samples.StressBenchmark
 {
+    using System.Collections.Generic;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Cuvara.DOTS.Provisioning;
     using Cuvara.DOTS.Views;
     using Unity.Collections;
     using Unity.Entities;
@@ -32,10 +36,10 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
             Debug.Log($"[STRESS-BENCH] Mode: Hybrid (views capped at {maxViewEntities:N0}).");
 
             viewProvider = new PrimitiveViewProvider();
-            viewRegistry = new EntityViewRegistry();
+            viewRegistry = new EntityViewRegistry(viewProvider);
             DotsViewBootstrap.Install(world, viewRegistry);
-            viewProvider.PrewarmSync("cube", maxViewEntities / 2);
-            viewProvider.PrewarmSync("sphere", maxViewEntities / 2);
+            viewProvider.PrewarmAsync("cube", maxViewEntities / 2);
+            viewProvider.PrewarmAsync("sphere", maxViewEntities / 2);
 
             base.Start();
         }
@@ -74,14 +78,15 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
     /// </summary>
     internal sealed class PrimitiveViewProvider : IViewAssetProvider
     {
-        private readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.Queue<GameObject>> pools
-            = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.Queue<GameObject>>();
+        private readonly Dictionary<string, Queue<GameObject>> pools = new Dictionary<string, Queue<GameObject>>();
+        private readonly Dictionary<GameObject, string> keys = new Dictionary<GameObject, string>();
+        private readonly HashSet<string> warmKeys = new HashSet<string>();
 
-        public void PrewarmSync(string key, int count)
+        public Task PrewarmAsync(string key, int count, CancellationToken cancellationToken = default)
         {
             if (!pools.TryGetValue(key, out var pool))
             {
-                pool = new System.Collections.Generic.Queue<GameObject>();
+                pool = new Queue<GameObject>();
                 pools[key] = pool;
             }
 
@@ -91,49 +96,74 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
                 var go = GameObject.CreatePrimitive(type);
                 go.SetActive(false);
                 go.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f);
+                keys[go] = key;
                 pool.Enqueue(go);
             }
+            warmKeys.Add(key);
+            return Task.CompletedTask;
         }
 
-        public bool IsWarm(string key) => pools.ContainsKey(key) && pools[key].Count > 0;
+        public bool IsWarm(string key) => warmKeys.Contains(key);
 
-        public GameObject Acquire(string key, float3 pos, quaternion rot, Transform parent)
+        public GameObject Acquire(string key, Vector3 position, Quaternion rotation, Transform parent = null)
         {
             if (!pools.TryGetValue(key, out var pool) || pool.Count == 0)
             {
                 var type = key == "sphere" ? PrimitiveType.Sphere : PrimitiveType.Cube;
                 var go = GameObject.CreatePrimitive(type);
                 go.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f);
-                go.transform.SetPositionAndRotation(pos, rot);
+                keys[go] = key;
+                go.transform.SetPositionAndRotation(position, rotation);
                 if (parent != null) go.transform.SetParent(parent, true);
                 go.SetActive(true);
                 return go;
             }
 
             var instance = pool.Dequeue();
-            instance.transform.SetPositionAndRotation(pos, rot);
+            instance.transform.SetPositionAndRotation(position, rotation);
             if (parent != null) instance.transform.SetParent(parent, true);
             instance.SetActive(true);
             return instance;
         }
 
+        public Task<GameObject> AcquireAsync(string key, Vector3 position, Quaternion rotation, Transform parent = null, CancellationToken cancellationToken = default)
+            => Task.FromResult(Acquire(key, position, rotation, parent));
+
         public void ReleaseInstance(GameObject instance)
         {
             if (instance == null) return;
             instance.SetActive(false);
+            if (keys.TryGetValue(instance, out var key))
+            {
+                if (!pools.TryGetValue(key, out var pool)) pools[key] = pool = new Queue<GameObject>();
+                pool.Enqueue(instance);
+            }
         }
 
-        public void Clear()
+        public void Release(string key)
         {
-            foreach (var pool in pools.Values)
+            if (pools.TryGetValue(key, out var pool))
             {
                 while (pool.Count > 0)
                 {
                     var go = pool.Dequeue();
+                    keys.Remove(go);
                     if (go != null) Object.Destroy(go);
                 }
+                pools.Remove(key);
+            }
+            warmKeys.Remove(key);
+        }
+
+        public void Clear()
+        {
+            foreach (var go in keys.Keys)
+            {
+                if (go != null) Object.Destroy(go);
             }
             pools.Clear();
+            keys.Clear();
+            warmKeys.Clear();
         }
     }
 }
