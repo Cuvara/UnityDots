@@ -104,12 +104,14 @@ behaviour**; they will be updated when those branches merge.
   have no tests and no CI row.** They are compile-checked by the client project only.
 - **`.meta` files are load-bearing.** A git-URL install lands in `Library/PackageCache`, which Unity
   treats as immutable; a new file without a `.meta` is silently ignored. CI checks this.
-- **Managed components are deprecated in Entities 6.6** (0.34.0, Unity 6000.6.7f1).
-  `EntityManager.AddComponentObject`/`GetComponentObject`, `SystemAPI.ManagedAPI` and class
-  `IComponentData` `GetSingleton` raise 67 distinct CS0618 warnings (50 call sites) across `Runtime`, `Runtime.Netcode`,
-  `Runtime.Netcode.Prediction`, `Runtime.Physics`, `Editor/EntityViewDebugWindow.cs` and the
-  HybridViews and PhaseBShowcase samples. They compile and work; migrating to `UnityObjectRef` and
-  unmanaged singletons is a separate change.
+- **Managed state sits behind `UnityObjectRef<ManagedReferenceHolder>`** (0.35.0). The 67
+  CS0618 managed-component warnings of 0.34.0 are gone and no call site needed a `#pragma`; every
+  singleton is an unmanaged struct. The cost that remains: `UnityObjectRef<T>.Value` is not
+  Burst-compatible, so the systems that read a registry, view, predictor or buffer stay managed or
+  un-Bursted (as they were), and each holder is a hidden runtime `ScriptableObject` that its
+  bootstrap's `Uninstall` or the world's `ManagedReferenceTrackingSystem` must destroy. A new
+  singleton that points at managed state goes through `DotsManagedReferences`, never
+  `AddComponentObject`.
 - **Two `PrimitiveViewAssetProvider` copies** exist under `Samples~/` plus a third in the client.
   Deliberate (samples must be self-contained) but worth knowing when one is fixed.
 

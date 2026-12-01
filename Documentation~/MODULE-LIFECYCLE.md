@@ -9,11 +9,11 @@ installed it into a specific `World`.
 |---|---|---|---|---|
 | Views | `DotsViewBootstrap.Install(world, registry[, scope])` | Root | `EntityViewRegistryReference` singleton + the full group tree + spawn/despawn/sync/overlay systems | recycles every view, hands each linked entity its `EntityViewRequest` back, removes the singleton; **systems stay, idle** |
 | Simulation | `DotsSimulationBootstrap.InstallSimulationSystems(world[, scope])` | Root | move-toward, bounce, spin, health-death, time-to-live under the gameplay groups | destroys the five systems; groups stay |
-| Camera follow | `CameraFollowBootstrap.Install(world, config[, scope])` | Session | `CameraFollowConfig` singleton + `CameraFollowSystem` after `ViewTransformSyncGroup` | destroys the singleton and the system |
+| Camera follow | `CameraFollowBootstrap.Install(world, config[, scope])` | Session | `CameraFollowConfigReference` singleton (to the `CameraFollowConfig`) + `CameraFollowSystem` after `ViewTransformSyncGroup` | destroys the singleton and the system |
 | Physics movement (`Runtime.Physics`) | `PhysicsMovementBootstrap.Install(world[, scope, requirePhysicsPipeline])` | Session | `PhysicsMovementBridge` in `MovementSystemGroup` | destroys the bridge; groups stay |
-| Physics events (`Runtime.Physics`) | `PhysicsEventsBootstrap.Install(world[, scope, publishers, requirePhysicsPipeline])` | Session | `PhysicsEventBuffer` singleton + `PhysicsEventCollectorSystem` after `PhysicsSimulationGroup` | destroys singleton and collector (its `OnDestroy` completes jobs, frees its lists) |
+| Physics events (`Runtime.Physics`) | `PhysicsEventsBootstrap.Install(world[, scope, publishers, requirePhysicsPipeline])` | Session | `PhysicsEventBufferReference` singleton (to the `PhysicsEventBuffer`; read it with `PhysicsEventsBootstrap.Buffer(world)`) + `PhysicsEventCollectorSystem` after `PhysicsSimulationGroup` | destroys singleton and collector (its `OnDestroy` completes jobs, frees its lists) |
 | View config catalog | `catalog.Build(...)` then `catalog.Install(world)` | Session | `ViewConfigTableReference` singleton | `catalog.Uninstall(world)` removes the singleton; `catalog.Dispose()` also frees the blob |
-| Minimap | `MinimapBootstrap.Install(world[, plane, capacity, scope])` | Session | `MinimapBuffer` singleton (owns a `NativeList<MinimapEntry>`) + `MinimapDataSystem` after `EntityViewTransformSyncSystem` | releases the list (idempotent with the system's `OnDestroy`), destroys the singleton and the system; `MinimapMarker`s stay |
+| Minimap | `MinimapBootstrap.Install(world[, plane, capacity, scope])` | Session | `MinimapBufferReference` singleton (to the `MinimapBuffer`, which owns a `NativeList<MinimapEntry>`) + `MinimapDataSystem` after `EntityViewTransformSyncSystem` | releases the list (idempotent with the system's `OnDestroy`), destroys the singleton and the system; `MinimapMarker`s stay |
 | Netcode adapter / prediction | `DotsNetcodeBootstrap` / `DotsPredictionBootstrap` | Session | see `NETCODE-INTEGRATION.md` | unchanged in this release; not yet recorded in `DotsModules` |
 
 Overlays are part of the Views module (`ViewOverlaySystem` is created by `DotsViewBootstrap`); the
@@ -48,7 +48,7 @@ consumer contract for both feeds is `MINIMAP-OVERLAY.md`.
 world. `DotsModuleScope.Session` — owned by one scene or one connection, torn down on scene
 unload / disconnect.
 
-The scope is recorded **in the world**, on a `DotsModuleRecord` entity, together with the
+The scope is recorded **in the world**, on a module entity (an unmanaged `DotsModuleRecordReference` to the `DotsModuleRecord`), together with the
 module's uninstaller. That is what makes the next session safe: when the world is disposed the
 records go with it, so there is no static table anywhere holding a stale `World`. Two worlds
 side by side keep separate records, and a teardown in one cannot reach the other.
