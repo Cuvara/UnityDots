@@ -99,7 +99,7 @@ namespace Cuvara.DOTS.Tests.Editor
             var first = MinimapBootstrap.InstalledBuffer(_world);
             MinimapBootstrap.Install(_world, MinimapPlane.XY);
 
-            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<MinimapBuffer>());
+            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<MinimapBufferReference>());
             Assert.AreEqual(1, query.CalculateEntityCount());
             Assert.AreSame(first, MinimapBootstrap.InstalledBuffer(_world), "a consumer's reference stays valid");
             Assert.AreEqual(MinimapPlane.XY, first.Plane);

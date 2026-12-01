@@ -11,7 +11,8 @@ namespace Cuvara.DOTS.Physics
     /// <summary>
     /// Reads Unity.Physics' collision and trigger event streams once per physics step, resolves
     /// them through <see cref="PhysicsContactTracker"/> into enter/stay/exit per entity pair, and
-    /// publishes the result into <see cref="PhysicsEventBuffer"/> and the optional publishers.
+    /// publishes the result into <see cref="PhysicsEventBuffer"/> (read through the
+    /// <see cref="PhysicsEventBufferReference"/> singleton) and the optional publishers.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -108,7 +109,7 @@ namespace Cuvara.DOTS.Physics
 
             RequireForUpdate<SimulationSingleton>();
             RequireForUpdate<PhysicsWorldSingleton>();
-            RequireForUpdate<PhysicsEventBuffer>();
+            RequireForUpdate<PhysicsEventBufferReference>();
         }
 
         protected override void OnDestroy()
@@ -124,7 +125,7 @@ namespace Cuvara.DOTS.Physics
         {
             var simulation = SystemAPI.GetSingleton<SimulationSingleton>();
             var physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().PhysicsWorld;
-            var buffer = SystemAPI.ManagedAPI.GetSingleton<PhysicsEventBuffer>();
+            var buffer = SystemAPI.GetSingleton<PhysicsEventBufferReference>().Value;
 
             _collisions.Clear();
             _triggers.Clear();

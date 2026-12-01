@@ -46,11 +46,14 @@ namespace Cuvara.DOTS.Netcode.Prediction
             if (query.IsEmpty)
             {
                 entity = entityManager.CreateEntity();
-                entityManager.AddComponentObject(entity, new LocalPredictionReference
+                entityManager.AddComponentData(entity, new LocalPredictionReference
                 {
-                    Predictor = predictor,
-                    World = worldState,
-                    Steering = new PredictionClockSteering(predictor),
+                    Holder = DotsManagedReferences.Create(world, new LocalPredictionState
+                    {
+                        Predictor = predictor,
+                        World = worldState,
+                        Steering = new PredictionClockSteering(predictor),
+                    }),
                 });
 #if UNITY_EDITOR
                 entityManager.SetName(entity, "LocalPrediction");
@@ -59,7 +62,22 @@ namespace Cuvara.DOTS.Netcode.Prediction
             else
             {
                 entity = query.GetSingletonEntity();
-                var existing = entityManager.GetComponentObject<LocalPredictionReference>(entity);
+                var reference = entityManager.GetComponentData<LocalPredictionReference>(entity);
+                var existing = reference.State;
+                if (existing == null)
+                {
+                    // The holder was destroyed behind the bootstrap's back (nothing in the package
+                    // does that); publish a fresh state so the singleton is never left dangling. An
+                    // empty one, so the branch below creates the steering exactly as a first
+                    // install would.
+                    DotsManagedReferences.Release(reference.Holder);
+                    existing = new LocalPredictionState();
+                    entityManager.SetComponentData(entity, new LocalPredictionReference
+                    {
+                        Holder = DotsManagedReferences.Create(world, existing),
+                    });
+                }
+
                 // Measurements describe one predictor's clock against one route: a different
                 // predictor starts from fresh ones, the same predictor keeps what it has learned.
                 if (!ReferenceEquals(existing.Predictor, predictor) || existing.Steering == null)
@@ -110,7 +128,7 @@ namespace Cuvara.DOTS.Netcode.Prediction
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<LocalPredictionReference>());
             if (query.IsEmpty) return false;
 
-            steering = entityManager.GetComponentObject<LocalPredictionReference>(query.GetSingletonEntity()).Steering;
+            steering = entityManager.GetComponentData<LocalPredictionReference>(query.GetSingletonEntity()).Steering;
             return steering != null;
         }
 
@@ -150,7 +168,11 @@ namespace Cuvara.DOTS.Netcode.Prediction
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<LocalPredictionReference>());
             if (query.IsEmpty) return;
 
-            entityManager.DestroyEntity(query.GetSingletonEntity());
+            var entity = query.GetSingletonEntity();
+
+            // The holder dies with the singleton, as the managed component it replaces did.
+            DotsManagedReferences.Release(entityManager.GetComponentData<LocalPredictionReference>(entity).Holder);
+            entityManager.DestroyEntity(entity);
         }
     }
 }

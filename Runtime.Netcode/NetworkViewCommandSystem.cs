@@ -51,8 +51,9 @@ namespace Cuvara.DOTS.Netcode
     /// decision.
     /// </para>
     /// <para>
-    /// <b>Not Bursted.</b> It reads a managed queue through a managed singleton. Marking it
-    /// <c>[BurstCompile]</c> would be a claim the code cannot honour.
+    /// <b>Not Bursted.</b> It reads a managed queue through the <see cref="UnityObjectRef{T}"/> in
+    /// <see cref="NetworkEntityViewReference"/>, whose <c>Value</c> is not Burst-compatible. Marking
+    /// it <c>[BurstCompile]</c> would be a claim the code cannot honour.
     /// </para>
     /// <para>
     /// <b>Deliberately not parallelised, and this was examined rather than skipped.</b> The
@@ -135,8 +136,8 @@ namespace Cuvara.DOTS.Netcode
 
         public void OnUpdate(ref SystemState state)
         {
-            var viewEntity = SystemAPI.ManagedAPI.GetSingletonEntity<NetworkEntityViewReference>();
-            var view = SystemAPI.ManagedAPI.GetSingleton<NetworkEntityViewReference>().View;
+            var viewEntity = SystemAPI.GetSingletonEntity<NetworkEntityViewReference>();
+            var view = SystemAPI.GetSingleton<NetworkEntityViewReference>().View;
             if (view == null) return;
 
             var entityManager = state.EntityManager;

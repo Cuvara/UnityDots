@@ -33,7 +33,7 @@ namespace Cuvara.DOTS.Tests.Editor
 
         private static int ConfigCount(World world)
         {
-            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CameraFollowConfig>());
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CameraFollowConfigReference>());
             return query.CalculateEntityCount();
         }
 
@@ -115,8 +115,8 @@ namespace Cuvara.DOTS.Tests.Editor
 
             CameraFollowBootstrap.Install(_world, second);
 
-            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CameraFollowConfig>());
-            var installed = _world.EntityManager.GetComponentObject<CameraFollowConfig>(query.GetSingletonEntity());
+            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CameraFollowConfigReference>());
+            var installed = _world.EntityManager.GetComponentData<CameraFollowConfigReference>(query.GetSingletonEntity()).Value;
             Assert.AreSame(second, installed);
             Assert.AreEqual(1, ConfigCount(_world));
         }

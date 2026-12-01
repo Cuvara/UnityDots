@@ -183,12 +183,9 @@ namespace Cuvara.DOTS.Samples.HybridViews
             _reconciler.Sync(FindOverlayBuffer(), Camera.main, _labelMaxDistance);
         }
 
-        private ViewOverlayBuffer FindOverlayBuffer()
-        {
-            if (_world == null || !_world.IsCreated) return null;
-            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ViewOverlayBuffer>());
-            return query.IsEmpty ? null : _world.EntityManager.GetComponentObject<ViewOverlayBuffer>(query.GetSingletonEntity());
-        }
+        // The buffer sits behind the unmanaged ViewOverlayBufferReference singleton; the bootstrap
+        // getter is the supported read (null until ViewOverlaySystem's first update, or with no world).
+        private ViewOverlayBuffer FindOverlayBuffer() => DotsViewBootstrap.GetOverlayBuffer(_world);
 
         private static readonly Color[] Palette = { new Color(0.85f, 0.35f, 0.25f), new Color(0.25f, 0.6f, 0.9f), new Color(0.4f, 0.8f, 0.4f) };
 

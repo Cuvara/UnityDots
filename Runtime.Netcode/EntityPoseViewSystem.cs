@@ -63,7 +63,7 @@ namespace Cuvara.DOTS.Netcode
 
         public void OnUpdate(ref SystemState state)
         {
-            var registry = SystemAPI.ManagedAPI.GetSingleton<EntityViewRegistryReference>().Registry;
+            var registry = SystemAPI.GetSingleton<EntityViewRegistryReference>().Registry;
             if (registry == null) return;
 
             var ecb = new EntityCommandBuffer(state.WorldUpdateAllocator);

@@ -33,14 +33,28 @@ namespace Cuvara.DOTS.Netcode.Prediction
     /// (<c>DotsPredictionBootstrap.NoteInputSent</c>); without that the lead falls back to the
     /// round trip in <c>Steering.RoundTripMs</c>, and to one snapshot interval when that is unset.
     /// </para>
+    /// <para>
+    /// Was a class <see cref="IComponentData"/> until Entities 6.6 deprecated managed components.
+    /// The three objects now live in a <see cref="LocalPredictionState"/> behind a runtime
+    /// <see cref="ManagedReferenceHolder"/> referenced through <see cref="UnityObjectRef{T}"/>;
+    /// the properties read it (not Burst-compatible) and are null once <see cref="Holder"/> has
+    /// been released. <c>DotsPredictionBootstrap.Install</c> is the only writer.
+    /// </para>
     /// </remarks>
-    public sealed class LocalPredictionReference : IComponentData
+    public struct LocalPredictionReference : IComponentData
     {
-        public LocalMovePredictor Predictor;
+        /// <summary>The runtime holder whose target is the <see cref="LocalPredictionState"/>.</summary>
+        public UnityObjectRef<ManagedReferenceHolder> Holder;
 
-        public WorldState World;
+        /// <summary>The session's predictor. See the type remarks.</summary>
+        public LocalMovePredictor Predictor => State?.Predictor;
+
+        /// <summary>The netcode world state the predictor reconciles against. See the type remarks.</summary>
+        public WorldState World => State?.World;
 
         /// <summary>The clock steering for <see cref="Predictor"/>. See the type remarks.</summary>
-        public PredictionClockSteering Steering;
+        public PredictionClockSteering Steering => State?.Steering;
+
+        internal LocalPredictionState State => DotsManagedReferences.Get<LocalPredictionState>(Holder);
     }
 }

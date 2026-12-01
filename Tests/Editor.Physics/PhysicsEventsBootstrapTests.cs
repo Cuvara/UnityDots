@@ -118,7 +118,7 @@ namespace Cuvara.DOTS.Tests.Physics
             PhysicsEventsBootstrap.Install(_world);
             PhysicsEventsBootstrap.Install(_world);
 
-            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PhysicsEventBuffer>());
+            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PhysicsEventBufferReference>());
             Assert.AreEqual(1, query.CalculateEntityCount());
             var members = SystemOrderVerifier.MembersInUpdateOrder(_world, _world.GetExistingSystemManaged<PhysicsSystemGroup>());
             Assert.AreEqual(1, members.FindAll(t => t == typeof(PhysicsEventCollectorSystem)).Count);

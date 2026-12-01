@@ -29,11 +29,20 @@ namespace Cuvara.DOTS.Views
     /// <see cref="CameraFollowBootstrap.Install"/>, which validates it.
     /// </summary>
     /// <remarks>
-    /// A managed component so it can carry a <see cref="UnityEngine.Camera"/>: a split-screen or
+    /// <para>
+    /// A managed object so it can carry a <see cref="UnityEngine.Camera"/>: a split-screen or
     /// render-texture setup supplies its own camera here instead of the package assuming
     /// <c>Camera.main</c>.
+    /// </para>
+    /// <para>
+    /// Not a component itself: Entities 6.6 deprecates class <see cref="IComponentData"/>. The
+    /// singleton entity carries an unmanaged <see cref="CameraFollowConfigReference"/> whose
+    /// <see cref="CameraFollowConfigReference.Value"/> is the instance passed to
+    /// <see cref="CameraFollowBootstrap.Install"/> (the same object, so editing its fields at runtime
+    /// still takes effect on the next frame).
+    /// </para>
     /// </remarks>
-    public sealed class CameraFollowConfig : IComponentData
+    public sealed class CameraFollowConfig
     {
         /// <summary>Offset from the target entity in world space (e.g. (0, 10, -8) for isometric).</summary>
         public float3 Offset = new float3(0, 10f, -8f);

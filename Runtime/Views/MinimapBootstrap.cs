@@ -7,7 +7,8 @@ using Unity.Entities;
 namespace Cuvara.DOTS.Views
 {
     /// <summary>
-    /// Installs and removes the minimap module: the <see cref="MinimapBuffer"/> singleton and
+    /// Installs and removes the minimap module: the <see cref="MinimapBufferReference"/> singleton
+    /// publishing a <see cref="MinimapBuffer"/>, and
     /// <see cref="MinimapDataSystem"/> under <see cref="ViewTransformSyncGroup"/>.
     /// </summary>
     /// <remarks>
@@ -61,16 +62,19 @@ namespace Cuvara.DOTS.Views
             }
 
             var entityManager = world.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<MinimapBuffer>());
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<MinimapBufferReference>());
 
             Entity entity;
             if (query.IsEmpty)
             {
                 entity = entityManager.CreateEntity();
-                entityManager.AddComponentObject(entity, new MinimapBuffer
+                entityManager.AddComponentData(entity, new MinimapBufferReference
                 {
-                    Entries = new NativeList<MinimapEntry>(initialCapacity, Allocator.Persistent),
-                    Plane = plane,
+                    Holder = DotsManagedReferences.Create(world, new MinimapBuffer
+                    {
+                        Entries = new NativeList<MinimapEntry>(initialCapacity, Allocator.Persistent),
+                        Plane = plane,
+                    }),
                 });
 #if UNITY_EDITOR
                 entityManager.SetName(entity, "MinimapBuffer");
@@ -82,7 +86,7 @@ namespace Cuvara.DOTS.Views
                 // behind it would be one the consumer never sees. The plane is a setting and follows
                 // the newest install; a released list (Uninstall raced a re-Install) is re-created.
                 entity = query.GetSingletonEntity();
-                var buffer = entityManager.GetComponentObject<MinimapBuffer>(entity);
+                var buffer = entityManager.GetComponentData<MinimapBufferReference>(entity).Value;
                 buffer.Plane = plane;
                 if (!buffer.Entries.IsCreated)
                 {
@@ -117,7 +121,7 @@ namespace Cuvara.DOTS.Views
         {
             if (world == null || !world.IsCreated) return false;
 
-            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<MinimapBuffer>());
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<MinimapBufferReference>());
             return !query.IsEmpty;
         }
 
@@ -126,10 +130,10 @@ namespace Cuvara.DOTS.Views
         {
             if (world == null || !world.IsCreated) return null;
 
-            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<MinimapBuffer>());
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<MinimapBufferReference>());
             if (query.IsEmpty) return null;
 
-            return world.EntityManager.GetComponentObject<MinimapBuffer>(query.GetSingletonEntity());
+            return world.EntityManager.GetComponentData<MinimapBufferReference>(query.GetSingletonEntity()).Value;
         }
 
         /// <summary>
@@ -158,12 +162,14 @@ namespace Cuvara.DOTS.Views
                 world.Unmanaged.ResolveSystemStateRef(handle).CompleteDependency();
             }
 
-            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<MinimapBuffer>()))
+            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<MinimapBufferReference>()))
             {
                 if (!query.IsEmpty)
                 {
                     var entity = query.GetSingletonEntity();
-                    ReleaseEntries(entityManager.GetComponentObject<MinimapBuffer>(entity));
+                    var reference = entityManager.GetComponentData<MinimapBufferReference>(entity);
+                    ReleaseEntries(reference.Value);
+                    DotsManagedReferences.Release(reference.Holder);
                     entityManager.DestroyEntity(entity);
                 }
             }

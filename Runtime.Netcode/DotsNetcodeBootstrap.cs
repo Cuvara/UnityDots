@@ -45,7 +45,10 @@ namespace Cuvara.DOTS.Netcode
             if (query.IsEmpty)
             {
                 entity = entityManager.CreateEntity();
-                entityManager.AddComponentObject(entity, new NetworkEntityViewReference { View = view });
+                entityManager.AddComponentData(entity, new NetworkEntityViewReference
+                {
+                    Holder = DotsManagedReferences.Create(world, view),
+                });
                 // One frame of game events lives here. Added at install rather than lazily in the
                 // drain so a consumer can query for it at any point after Install and find it —
                 // a buffer that appears only once the first event arrives would make "no events
@@ -58,7 +61,24 @@ namespace Cuvara.DOTS.Netcode
             else
             {
                 entity = query.GetSingletonEntity();
-                entityManager.GetComponentObject<NetworkEntityViewReference>(entity).View = view;
+
+                // Repoint the existing holder rather than re-adding the component: the singleton
+                // entity and its component stay exactly as they were, only the view changes.
+                var holder = entityManager.GetComponentData<NetworkEntityViewReference>(entity).Holder.Value;
+                if (holder != null)
+                {
+                    holder.Target = view;
+                }
+                else
+                {
+                    // The holder was destroyed behind the bootstrap's back (nothing in the package
+                    // does that); publish a fresh one so the singleton is never left dangling.
+                    entityManager.SetComponentData(entity, new NetworkEntityViewReference
+                    {
+                        Holder = DotsManagedReferences.Create(world, view),
+                    });
+                }
+
                 // A reinstall onto an existing singleton: the entity predates this feature if the
                 // buffer is absent, so add it rather than assuming it.
                 if (!entityManager.HasBuffer<NetworkGameEvent>(entity))
@@ -218,11 +238,18 @@ namespace Cuvara.DOTS.Netcode
             {
                 var view = query.IsEmpty
                     ? null
-                    : entityManager.GetComponentObject<NetworkEntityViewReference>(query.GetSingletonEntity()).View;
+                    : entityManager.GetComponentData<NetworkEntityViewReference>(query.GetSingletonEntity()).View;
                 DestroyMirrors(world, view);
             }
 
-            if (!query.IsEmpty) entityManager.DestroyEntity(query.GetSingletonEntity());
+            if (!query.IsEmpty)
+            {
+                var entity = query.GetSingletonEntity();
+
+                // The holder dies with the singleton, as the managed component it replaces did.
+                DotsManagedReferences.Release(entityManager.GetComponentData<NetworkEntityViewReference>(entity).Holder);
+                entityManager.DestroyEntity(entity);
+            }
 
             // The interpolation singletons go with it: they are this assembly's, and leaving a
             // render clock behind in a world whose adapter was removed would keep advancing a

@@ -129,7 +129,7 @@ namespace Cuvara.DOTS.Tests.Editor
         public void RequireSingleton_NamesModuleTypeCountAndHint()
         {
             var error = Assert.Throws<InvalidOperationException>(
-                () => DotsModules.RequireSingleton<DotsModuleRecord>(_world, "Camera", "Call X.Install first."));
+                () => DotsModules.RequireSingleton<DotsModuleRecordReference>(_world, "Camera", "Call X.Install first."));
 
             StringAssert.Contains("Camera", error.Message);
             StringAssert.Contains(nameof(DotsModuleRecord), error.Message);

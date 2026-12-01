@@ -60,12 +60,18 @@ namespace Cuvara.DOTS.Views
 
             // The singleton and nothing else — see the remarks on why the query is deliberately not
             // a requirement.
-            state.RequireForUpdate<MinimapBuffer>();
+            state.RequireForUpdate<MinimapBufferReference>();
+
+            // The buffer's holder is destroyed by the world's tracking system on disposal, and
+            // systems are destroyed in reverse creation order. Making sure the tracker exists before
+            // this system means it is destroyed after it, so OnDestroy below still reaches the
+            // buffer and releases its native list (the old managed component outlived every system).
+            state.World.GetOrCreateSystemManaged<ManagedReferenceTrackingSystem>();
         }
 
         public void OnUpdate(ref SystemState state)
         {
-            var buffer = SystemAPI.ManagedAPI.GetSingleton<MinimapBuffer>();
+            var buffer = SystemAPI.GetSingleton<MinimapBufferReference>().Value;
             if (buffer == null || !buffer.Entries.IsCreated) return;
 
             buffer.Entries.Clear();
@@ -105,9 +111,9 @@ namespace Cuvara.DOTS.Views
         {
             state.CompleteDependency();
 
-            if (!SystemAPI.ManagedAPI.HasSingleton<MinimapBuffer>()) return;
+            if (!SystemAPI.HasSingleton<MinimapBufferReference>()) return;
 
-            var buffer = SystemAPI.ManagedAPI.GetSingleton<MinimapBuffer>();
+            var buffer = SystemAPI.GetSingleton<MinimapBufferReference>().Value;
             MinimapBootstrap.ReleaseEntries(buffer);
         }
     }
