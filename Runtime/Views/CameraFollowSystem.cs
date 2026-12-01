@@ -67,12 +67,12 @@ namespace Cuvara.DOTS.Views
                 .Build(EntityManager);
 
             RequireForUpdate(_targetQuery);
-            RequireForUpdate<CameraFollowConfig>();
+            RequireForUpdate<CameraFollowConfigReference>();
         }
 
         protected override void OnUpdate()
         {
-            var config = SystemAPI.ManagedAPI.GetSingleton<CameraFollowConfig>();
+            var config = SystemAPI.GetSingleton<CameraFollowConfigReference>().Value;
 
             // A supplied camera that was destroyed is a Unity "fake null": the reference compares
             // equal to null and the system idles until the consumer supplies another or clears it.

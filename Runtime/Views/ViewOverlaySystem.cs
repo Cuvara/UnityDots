@@ -41,13 +41,19 @@ namespace Cuvara.DOTS.Views
                 .Build(ref state);
 
             state.RequireForUpdate<EntityViewRegistryReference>();
+
+            // The buffer's holder is destroyed by the world's tracking system on disposal, and
+            // systems are destroyed in reverse creation order. Making sure the tracker exists before
+            // this system means it is destroyed after it, so OnDestroy below still reaches the
+            // buffer and releases its native list (the old managed component outlived every system).
+            state.World.GetOrCreateSystemManaged<ManagedReferenceTrackingSystem>();
         }
 
         public void OnUpdate(ref SystemState state)
         {
             // Ensure the buffer singleton exists
-            var buffer = SystemAPI.ManagedAPI.HasSingleton<ViewOverlayBuffer>()
-                ? SystemAPI.ManagedAPI.GetSingleton<ViewOverlayBuffer>()
+            var buffer = SystemAPI.HasSingleton<ViewOverlayBufferReference>()
+                ? SystemAPI.GetSingleton<ViewOverlayBufferReference>().Value
                 : null;
 
             if (buffer == null)
@@ -57,7 +63,10 @@ namespace Cuvara.DOTS.Views
                     Entries = new NativeList<ViewOverlayData>(64, Allocator.Persistent),
                 };
                 var entity = state.EntityManager.CreateEntity();
-                state.EntityManager.AddComponentData(entity, buffer);
+                state.EntityManager.AddComponentData(entity, new ViewOverlayBufferReference
+                {
+                    Holder = DotsManagedReferences.Create(state.World, buffer),
+                });
             }
 
             buffer.Entries.Clear();
@@ -89,9 +98,10 @@ namespace Cuvara.DOTS.Views
         {
             state.CompleteDependency();
 
-            if (SystemAPI.ManagedAPI.HasSingleton<ViewOverlayBuffer>())
+            if (SystemAPI.HasSingleton<ViewOverlayBufferReference>())
             {
-                var buffer = SystemAPI.ManagedAPI.GetSingleton<ViewOverlayBuffer>();
+                var buffer = SystemAPI.GetSingleton<ViewOverlayBufferReference>().Value;
+                if (buffer == null) return;
                 if (buffer.Entries.IsCreated) buffer.Entries.Dispose();
                 buffer.Entries = default;
             }

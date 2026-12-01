@@ -52,7 +52,7 @@ namespace Cuvara.DOTS.Views
 
         public void OnUpdate(ref SystemState state)
         {
-            var registry = SystemAPI.ManagedAPI.GetSingleton<EntityViewRegistryReference>().Registry;
+            var registry = SystemAPI.GetSingleton<EntityViewRegistryReference>().Registry;
             if (registry == null) return;
 
             var count = _linked.CalculateEntityCount();

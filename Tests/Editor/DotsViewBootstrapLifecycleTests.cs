@@ -240,9 +240,9 @@ namespace Cuvara.DOTS.Tests.Editor
                 Tick(world);
 
                 ViewOverlayBuffer buffer;
-                using (var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ViewOverlayBuffer>()))
+                using (var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ViewOverlayBufferReference>()))
                 {
-                    buffer = world.EntityManager.GetComponentObject<ViewOverlayBuffer>(query.GetSingletonEntity());
+                    buffer = world.EntityManager.GetComponentData<ViewOverlayBufferReference>(query.GetSingletonEntity()).Value;
                 }
 
                 Assert.IsTrue(buffer.Entries.IsCreated);

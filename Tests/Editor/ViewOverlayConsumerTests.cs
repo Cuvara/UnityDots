@@ -57,8 +57,8 @@ namespace Cuvara.DOTS.Tests.Editor
 
         private ViewOverlayBuffer Buffer()
         {
-            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ViewOverlayBuffer>());
-            return query.IsEmpty ? null : _world.EntityManager.GetComponentObject<ViewOverlayBuffer>(query.GetSingletonEntity());
+            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ViewOverlayBufferReference>());
+            return query.IsEmpty ? null : _world.EntityManager.GetComponentData<ViewOverlayBufferReference>(query.GetSingletonEntity()).Value;
         }
 
         private Camera CameraAt(float3 position, float3 lookAt)
