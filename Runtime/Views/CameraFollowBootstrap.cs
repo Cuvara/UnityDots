@@ -1,14 +1,16 @@
 using System;
 using Cuvara.DOTS.Groups;
 using Cuvara.DOTS.Modules;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Cuvara.DOTS.Views
 {
     /// <summary>
-    /// Installs and removes the camera-follow module: the <see cref="CameraFollowConfig"/> singleton
-    /// and <see cref="CameraFollowSystem"/> under <see cref="ViewSystemGroup"/>.
+    /// Installs and removes the camera-follow module: the <see cref="CameraFollowConfigReference"/>
+    /// singleton publishing a <see cref="CameraFollowConfig"/>, and <see cref="CameraFollowSystem"/>
+    /// under <see cref="ViewSystemGroup"/>.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -46,13 +48,16 @@ namespace Cuvara.DOTS.Views
             Validate(config);
 
             var entityManager = world.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<CameraFollowConfig>());
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<CameraFollowConfigReference>());
 
             Entity entity;
             if (query.IsEmpty)
             {
                 entity = entityManager.CreateEntity();
-                entityManager.AddComponentObject(entity, config);
+                entityManager.AddComponentData(entity, new CameraFollowConfigReference
+                {
+                    Holder = DotsManagedReferences.Create(world, config),
+                });
 #if UNITY_EDITOR
                 entityManager.SetName(entity, "CameraFollowConfig");
 #endif
@@ -62,10 +67,14 @@ namespace Cuvara.DOTS.Views
                 // Swap the instance rather than copy fields into the old one: the consumer keeps
                 // their own reference and expects a runtime tweak on it to take effect.
                 entity = query.GetSingletonEntity();
-                if (!ReferenceEquals(entityManager.GetComponentObject<CameraFollowConfig>(entity), config))
+                var reference = entityManager.GetComponentData<CameraFollowConfigReference>(entity);
+                if (!ReferenceEquals(reference.Value, config))
                 {
-                    entityManager.RemoveComponent<CameraFollowConfig>(entity);
-                    entityManager.AddComponentObject(entity, config);
+                    DotsManagedReferences.Release(reference.Holder);
+                    entityManager.SetComponentData(entity, new CameraFollowConfigReference
+                    {
+                        Holder = DotsManagedReferences.Create(world, config),
+                    });
                 }
             }
 
@@ -133,7 +142,7 @@ namespace Cuvara.DOTS.Views
         {
             if (world == null || !world.IsCreated) return false;
 
-            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CameraFollowConfig>());
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CameraFollowConfigReference>());
             return !query.IsEmpty;
         }
 
@@ -147,9 +156,17 @@ namespace Cuvara.DOTS.Views
             if (world == null || !world.IsCreated) return;
 
             var entityManager = world.EntityManager;
-            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<CameraFollowConfig>()))
+            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<CameraFollowConfigReference>()))
             {
-                if (!query.IsEmpty) entityManager.DestroyEntity(query);
+                if (!query.IsEmpty)
+                {
+                    using (var references = query.ToComponentDataArray<CameraFollowConfigReference>(Allocator.Temp))
+                    {
+                        for (var i = 0; i < references.Length; i++) DotsManagedReferences.Release(references[i].Holder);
+                    }
+
+                    entityManager.DestroyEntity(query);
+                }
             }
 
             var system = world.GetExistingSystemManaged<CameraFollowSystem>();

@@ -1,6 +1,7 @@
 using System;
 using Cuvara.DOTS.Messaging;
 using Cuvara.DOTS.Modules;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Physics.Systems;
 using UnityEngine;
@@ -8,8 +9,10 @@ using UnityEngine;
 namespace Cuvara.DOTS.Physics
 {
     /// <summary>
-    /// Installs and removes the physics-events module: the <see cref="PhysicsEventBuffer"/>
-    /// singleton and <see cref="PhysicsEventCollectorSystem"/> after the physics simulation.
+    /// Installs and removes the physics-events module: the <see cref="PhysicsEventBufferReference"/>
+    /// singleton (whose <see cref="PhysicsEventBufferReference.Value"/> is the
+    /// <see cref="PhysicsEventBuffer"/>) and <see cref="PhysicsEventCollectorSystem"/> after the
+    /// physics simulation.
     /// </summary>
     /// <remarks>
     /// Same shape as every other module (<c>Documentation~/MODULE-LIFECYCLE.md</c>): idempotent
@@ -50,13 +53,16 @@ namespace Cuvara.DOTS.Physics
             }
 
             var entityManager = world.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PhysicsEventBuffer>());
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PhysicsEventBufferReference>());
 
             Entity entity;
             if (query.IsEmpty)
             {
                 entity = entityManager.CreateEntity();
-                entityManager.AddComponentObject(entity, new PhysicsEventBuffer());
+                entityManager.AddComponentData(entity, new PhysicsEventBufferReference
+                {
+                    Holder = DotsManagedReferences.Create(world, new PhysicsEventBuffer()),
+                });
 #if UNITY_EDITOR
                 entityManager.SetName(entity, "PhysicsEventBuffer");
 #endif
@@ -82,7 +88,7 @@ namespace Cuvara.DOTS.Physics
         {
             if (world == null || !world.IsCreated) return false;
 
-            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PhysicsEventBuffer>());
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PhysicsEventBufferReference>());
             return !query.IsEmpty;
         }
 
@@ -91,8 +97,8 @@ namespace Cuvara.DOTS.Physics
         {
             if (world == null || !world.IsCreated) return null;
 
-            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PhysicsEventBuffer>());
-            return query.IsEmpty ? null : world.EntityManager.GetComponentObject<PhysicsEventBuffer>(query.GetSingletonEntity());
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PhysicsEventBufferReference>());
+            return query.IsEmpty ? null : query.GetSingleton<PhysicsEventBufferReference>().Value;
         }
 
         /// <summary>
@@ -104,9 +110,19 @@ namespace Cuvara.DOTS.Physics
             if (world == null || !world.IsCreated) return;
 
             var entityManager = world.EntityManager;
-            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PhysicsEventBuffer>()))
+            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PhysicsEventBufferReference>()))
             {
-                if (!query.IsEmpty) entityManager.DestroyEntity(query);
+                if (!query.IsEmpty)
+                {
+                    // Free the holder first so the buffer dies with its entity, as the managed
+                    // component used to.
+                    using (var references = query.ToComponentDataArray<PhysicsEventBufferReference>(Allocator.Temp))
+                    {
+                        for (var i = 0; i < references.Length; i++) DotsManagedReferences.Release(references[i].Holder);
+                    }
+
+                    entityManager.DestroyEntity(query);
+                }
             }
 
             var collector = world.GetExistingSystemManaged<PhysicsEventCollectorSystem>();

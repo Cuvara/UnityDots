@@ -184,6 +184,15 @@ DotsModules.UninstallAll(world); world.Dispose();                 // permanent t
 `Documentation~/MODULE-LIFECYCLE.md` states the contract line by line: install twice, uninstall
 twice, registry replacement, two worlds, temporary disable versus world disposal.
 
+**No managed components.** Entities 6.6 deprecates class `IComponentData` and its access APIs
+(`AddComponentObject`, `GetComponentObject`, `SystemAPI.ManagedAPI`). Since 0.35.0 every singleton
+the package publishes is an unmanaged struct; the ones that point at managed state (the view
+registry, the netcode view, the predictor, the module records, camera config, minimap, overlay and
+physics event buffers) hold a `UnityObjectRef<ManagedReferenceHolder>`, created and released by
+`DotsManagedReferences`. Host code reads that state through the bootstrap getters
+(`DotsViewBootstrap.InstalledRegistry`/`GetOverlayBuffer`, `MinimapBootstrap.InstalledBuffer`,
+`PhysicsEventsBootstrap.Buffer`), never with `GetComponentObject`.
+
 ## Usage
 
 ```csharp

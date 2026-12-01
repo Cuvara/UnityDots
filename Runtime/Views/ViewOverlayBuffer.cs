@@ -20,11 +20,15 @@ namespace Cuvara.DOTS.Views
     /// </para>
     /// <para>
     /// <b>Managed class, not a struct.</b> A blittable singleton would be ideal, but
-    /// <c>NativeList</c> cannot be a component field (it is a container, not a value). This
-    /// is the same pattern <see cref="EntityViewRegistryReference"/> uses.
+    /// <c>NativeList</c> cannot be a component field (it is a container, not a value). Not a
+    /// component itself: Entities 6.6 deprecates class <see cref="IComponentData"/>, so the
+    /// singleton entity carries an unmanaged <see cref="ViewOverlayBufferReference"/> whose
+    /// <see cref="ViewOverlayBufferReference.Value"/> is this buffer — the same pattern
+    /// <see cref="EntityViewRegistryReference"/> uses. Consumers read it through
+    /// <see cref="DotsViewBootstrap.GetOverlayBuffer"/>.
     /// </para>
     /// </remarks>
-    public sealed class ViewOverlayBuffer : IComponentData
+    public sealed class ViewOverlayBuffer
     {
         /// <summary>
         /// Per-frame overlay entries. Valid from the end of <see cref="ViewOverlaySystem"/>

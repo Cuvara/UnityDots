@@ -7,6 +7,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-01
+
+Moves the package off managed components, which Entities 6.6 deprecates. Minor, not patch: five
+public classes stop being `IComponentData` and three public reference types become structs, so
+code that reached them with `GetComponentObject` or wrote their fields must change (see Migration).
+
+Compatibility: Unity 6000.6.7f1 (floor 6000.6); `com.unity.entities` 6.6.0, `com.unity.collections`
+6.6.0, `com.unity.burst` 2.0.0, `com.unity.mathematics` 1.4.0, `com.unity.physics` 6.6.0 (optional)
+(all unchanged); netcode v0.52.0 (CI pin, unchanged); sgl-v0.7.0 (unchanged); `com.frostbun.*`
+(unchanged). CI third-party pins unchanged: VContainer 1.18.0, UniTask 2.5.11, MessagePipe
+(+ `.vcontainer`) 1.8.2, R3 1.3.1.
+Evidence: pending CI for the release commit (rows core-only, netcode-absent, netcode-present,
+physics, full-stack, gamefoundation).
+
+### Changed
+
+- **No managed components.** The 67 distinct CS0618 warnings (50 call sites) that 0.34.0 listed as
+  a known follow-up are gone: nothing in `Runtime`, `Runtime.Netcode`, `Runtime.Netcode.Prediction`,
+  `Runtime.Physics`, `Editor`, `Tests` or the samples calls `AddComponentObject`,
+  `GetComponentObject`, `SystemAPI.ManagedAPI` or declares a class `IComponentData`. No call site
+  needed a CS0618 `#pragma`.
+- **Managed state behind `UnityObjectRef`.** Each singleton that points at managed state is an
+  unmanaged struct holding a `UnityObjectRef<ManagedReferenceHolder>`, the replacement Entities 6.6
+  documents for data with no unmanaged form. New in `Runtime/Interop`: `ManagedReferenceHolder` (a
+  hidden runtime `ScriptableObject` carrying one managed `Target`), `DotsManagedReferences`
+  (`Create`, `Release`, `Get<T>`) and an internal `ManagedReferenceTrackingSystem` that destroys any
+  holder still alive when the world is disposed, so a world disposed without uninstalling leaks
+  nothing.
+- **New `DotsViewBootstrap.GetOverlayBuffer(world)`**: the supported way for host code to read the
+  overlay buffer (null until `ViewOverlaySystem` first runs, then the same instance for the life of
+  the world).
+- **Samples**: HybridViews (`HudOverlaysSample`) and PhaseBShowcase (`LifecycleEventsAndMinimap`)
+  read the overlay buffer through `DotsViewBootstrap.GetOverlayBuffer`; their READMEs say the
+  overlay, minimap and physics buffers are reached through the bootstrap getters.
+- **Docs**: `SUPPORT-MATRIX.md`, `MODULE-LIFECYCLE.md`, `MINIMAP-OVERLAY.md`, README and ROADMAP
+  name the `*Reference` singletons and the getters instead of managed components.
+- **No behaviour or scheduling change.** Install/uninstall order, idempotence and native-list
+  release order are as before; the same tests pass with none removed or weakened; the measured
+  Schedule vs ScheduleParallel thresholds in `ParallelScheduling` are unchanged.
+
+### Migration
+
+- **Three reference types are now structs**: `EntityViewRegistryReference`,
+  `NetworkEntityViewReference` and `LocalPredictionReference` are unmanaged `IComponentData`
+  structs with a `Holder` field. Read them with `GetComponentData` / `SystemAPI.GetSingleton`, not
+  `GetComponentObject` / `ManagedAPI`.
+  - `EntityViewRegistryReference.Registry` and `NetworkEntityViewReference.View` are read-only
+    properties over the holder (were writable fields).
+  - `LocalPredictionReference.Predictor`, `World` and `Steering` are read-only properties (were
+    public writable fields); `DotsPredictionBootstrap.Install` is the only writer.
+  - The properties go through `UnityObjectRef<T>.Value`, which is not Burst-compatible, and return
+    null once the holder is released.
+- **Five classes are no longer `IComponentData`**: `DotsModuleRecord`, `CameraFollowConfig`,
+  `MinimapBuffer`, `ViewOverlayBuffer` and `PhysicsEventBuffer` are plain classes. The singleton
+  entity carries the matching unmanaged struct instead, each with a `Holder` and a read-only
+  `Value`: `DotsModuleRecordReference`, `CameraFollowConfigReference`, `MinimapBufferReference`,
+  `ViewOverlayBufferReference`, `PhysicsEventBufferReference`. Query or `RequireForUpdate` the
+  `*Reference` type; from host code prefer the bootstrap getters
+  (`DotsViewBootstrap.GetOverlayBuffer`, `MinimapBootstrap.InstalledBuffer`,
+  `PhysicsEventsBootstrap.Buffer`, `DotsViewBootstrap.InstalledRegistry`).
+- **New public types**: the five `*Reference` structs above, `ManagedReferenceHolder` and
+  `DotsManagedReferences`.
+- **Re-import the samples.** A client that copied an older HybridViews or PhaseBShowcase sample must
+  re-import it: `GetComponentObject<ViewOverlayBuffer>` no longer finds the buffer
+  (`ViewOverlayBuffer` is no longer a component).
+
 ## [0.34.0] - 2026-11-30
 
 Ports the package to Unity 6000.6.7f1 and the Entities 6.6 package line. Minor, not patch: the
@@ -50,13 +116,8 @@ CI third-party pins: VContainer 1.16.9 -> 1.18.0, UniTask 2.5.10 -> 2.5.11, Mess
 
 ### Known follow-up
 
-- **Entities 6.6 deprecates managed components**: `EntityManager.AddComponentObject` /
-  `GetComponentObject`, `SystemAPI.ManagedAPI` and `GetSingleton` on a class `IComponentData`. This
-  release builds with 67 distinct CS0618 warnings (50 call sites) in `Runtime` (`Modules/DotsModules.cs`,
-  `Views/*Bootstrap.cs`, `Views/*System.cs`), `Runtime.Netcode`, `Runtime.Netcode.Prediction`,
-  `Runtime.Physics`, `Editor/EntityViewDebugWindow.cs`, two `Tests/Editor` files and the HybridViews
-  and PhaseBShowcase samples. They compile and work; migrating them to `UnityObjectRef` and unmanaged singletons is a
-  separate change.
+- **Entities 6.6 deprecates managed components**: this release builds with 67 distinct CS0618
+  warnings (50 call sites). Resolved in [0.35.0]: the package no longer uses managed components.
 
 ## [0.33.0] - 2026-10-24
 

@@ -7,7 +7,7 @@ projects and draws.
 | | Overlays | Minimap |
 |---|---|---|
 | Opt-in per entity | `ViewOverlayAnchor` on an entity **with a view** | `MinimapMarker` on any entity with a `LocalToWorld` (a view is not required) |
-| Buffer singleton | `ViewOverlayBuffer` (created lazily by `ViewOverlaySystem`, part of the Views module) | `MinimapBuffer` (created by `MinimapBootstrap.Install`) |
+| Buffer singleton | `ViewOverlayBufferReference` → `ViewOverlayBuffer` (created lazily by `ViewOverlaySystem`, part of the Views module; read with `DotsViewBootstrap.GetOverlayBuffer(world)`) | `MinimapBufferReference` → `MinimapBuffer` (created by `MinimapBootstrap.Install`; read with `MinimapBootstrap.InstalledBuffer(world)`) |
 | Producer | `ViewOverlaySystem` | `MinimapDataSystem` |
 | Entry identity | `ViewOverlayData.Entity` (+ `ViewId`) | `MinimapEntry.Entity` (+ `ViewId`, 0 when no view) |
 | Runs when the set is empty | yes — buffer cleared, `Version` bumped | yes — same |
@@ -30,7 +30,8 @@ carrying `MinimapMarker` + `LocalToWorld`:
 ```csharp
 struct MinimapMarker : IComponentData { int Category; bool IsLocal; }        // the opt-in
 struct MinimapEntry { Entity Entity; int ViewId; int Category; float2 Position; bool IsLocal; float HealthFraction; }
-sealed class MinimapBuffer : IComponentData { NativeList<MinimapEntry> Entries; MinimapPlane Plane; uint Version; int Count; }
+sealed class MinimapBuffer { NativeList<MinimapEntry> Entries; MinimapPlane Plane; uint Version; int Count; }
+struct MinimapBufferReference : IComponentData { UnityObjectRef<ManagedReferenceHolder> Holder; MinimapBuffer Value { get; } } // the singleton
 ```
 
 - `Position` is `LocalToWorld.Position` projected onto `MinimapBuffer.Plane` (`XZ` or `XY`, chosen
@@ -41,7 +42,7 @@ sealed class MinimapBuffer : IComponentData { NativeList<MinimapEntry> Entries; 
   name; a networked host reads it by `Entity`.
 - `ViewId` is 0 for an entity without a view. **Presence on the map does not wait for the view**: an
   entity whose key is still warming is on the map at its true position.
-- The system requires only the `MinimapBuffer` singleton, never a non-empty query, so the frame the
+- The system requires only the `MinimapBufferReference` singleton, never a non-empty query, so the frame the
   last marked entity disappears is the frame `Count` reads 0. `Version` increments on every rebuild
   including empty ones.
 
@@ -102,7 +103,8 @@ or resize the list. Compare `Version` to skip redraws when nothing was rebuilt.
 ```csharp
 struct ViewOverlayAnchor : IComponentData { float3 WorldOffset; }            // the opt-in; e.g. (0, 2, 0)
 struct ViewOverlayData { Entity Entity; int ViewId; float3 WorldPosition; float HealthFraction; }
-sealed class ViewOverlayBuffer : IComponentData { NativeList<ViewOverlayData> Entries; uint Version; int Count; }
+sealed class ViewOverlayBuffer { NativeList<ViewOverlayData> Entries; uint Version; int Count; }
+struct ViewOverlayBufferReference : IComponentData { UnityObjectRef<ManagedReferenceHolder> Holder; ViewOverlayBuffer Value { get; } } // the singleton
 ```
 
 `WorldPosition = LocalToWorld.Position + rotate(LocalToWorld.Rotation, WorldOffset)`.
@@ -110,6 +112,11 @@ sealed class ViewOverlayBuffer : IComponentData { NativeList<ViewOverlayData> En
 release:** the system used to require a non-empty anchored query, so the last entry stayed in the
 buffer after its entity despawned; it now requires only the registry singleton and clears (and bumps
 `Version`) on the frame the set empties.
+
+The buffers are plain objects, not components: since 0.35.0 (Entities 6.6 deprecates managed
+components) each singleton is an unmanaged `*Reference` component holding a
+`UnityObjectRef<ManagedReferenceHolder>`. `GetComponentObject<ViewOverlayBuffer>` /
+`GetComponentObject<MinimapBuffer>` no longer find them; host code uses the two bootstrap getters.
 
 The buffer's `NativeList` is owned by `ViewOverlaySystem` and released in its `OnDestroy` (world
 disposal). `DotsViewBootstrap.Uninstall` leaves it allocated and the system idle — a re-install
@@ -132,7 +139,7 @@ resumes writing into the same list.
 sealed class PlatePresenter : IViewOverlayPresenter<VisualElement> { /* Acquire / Place / Hide / Release */ }
 
 var plates = new ViewOverlayReconciler<VisualElement>(new PlatePresenter(root));
-void LateUpdate() => plates.Sync(overlayBuffer, Camera.main, maxDistance: 60f);
+void LateUpdate() => plates.Sync(DotsViewBootstrap.GetOverlayBuffer(world), Camera.main, maxDistance: 60f); // null until ViewOverlaySystem first runs
 void OnDestroy() => plates.Clear();
 ```
 

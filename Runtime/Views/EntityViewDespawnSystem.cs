@@ -52,7 +52,7 @@ namespace Cuvara.DOTS.Views
 
         public void OnUpdate(ref SystemState state)
         {
-            var registry = SystemAPI.ManagedAPI.GetSingleton<EntityViewRegistryReference>().Registry;
+            var registry = SystemAPI.GetSingleton<EntityViewRegistryReference>().Registry;
             if (registry == null) return;
 
             // Phase 1: sweep externally-destroyed GameObjects and unlink their entities

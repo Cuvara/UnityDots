@@ -26,10 +26,13 @@ namespace Cuvara.DOTS.Views
     /// </para>
     /// <para>
     /// Managed class rather than a blittable struct for the reason <see cref="ViewOverlayBuffer"/>
-    /// gives: a <see cref="NativeList{T}"/> cannot be a component field.
+    /// gives: a <see cref="NativeList{T}"/> cannot be a component field. Not a component itself:
+    /// Entities 6.6 deprecates class <see cref="IComponentData"/>, so the singleton entity carries
+    /// an unmanaged <see cref="MinimapBufferReference"/> whose
+    /// <see cref="MinimapBufferReference.Value"/> is this buffer.
     /// </para>
     /// </remarks>
-    public sealed class MinimapBuffer : IComponentData
+    public sealed class MinimapBuffer
     {
         /// <summary>This frame's entries, in no particular order. Valid until the next rebuild.</summary>
         public NativeList<MinimapEntry> Entries;

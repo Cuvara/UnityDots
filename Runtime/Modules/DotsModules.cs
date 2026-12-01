@@ -12,7 +12,9 @@ namespace Cuvara.DOTS.Modules
     /// <remarks>
     /// <para>
     /// <b>State lives in the world, never in a static.</b> Each installed module is one entity
-    /// carrying a <see cref="DotsModuleRecord"/>. Disposing the world disposes the records, so a
+    /// carrying a <see cref="DotsModuleRecordReference"/> to its <see cref="DotsModuleRecord"/>.
+    /// Disposing the world disposes the records (the world's
+    /// <see cref="ManagedReferenceTrackingSystem"/> destroys any holder still alive), so a
     /// disposed session cannot leave a dangling <c>World</c> reference behind in this class — there
     /// is nowhere for one to live. Two worlds side by side each keep their own set; uninstalling in
     /// one cannot reach the other's.
@@ -49,7 +51,7 @@ namespace Cuvara.DOTS.Modules
             var entityManager = world.EntityManager;
             if (TryFind(world, name, out var entity))
             {
-                var record = entityManager.GetComponentObject<DotsModuleRecord>(entity);
+                var record = entityManager.GetComponentData<DotsModuleRecordReference>(entity).Value;
                 if (record.Scope != scope)
                 {
                     throw new InvalidOperationException(
@@ -64,12 +66,15 @@ namespace Cuvara.DOTS.Modules
             }
 
             entity = entityManager.CreateEntity();
-            entityManager.AddComponentObject(entity, new DotsModuleRecord
+            entityManager.AddComponentData(entity, new DotsModuleRecordReference
             {
-                Name = name,
-                Scope = scope,
-                Uninstall = uninstall,
-                InstallCount = 1,
+                Holder = DotsManagedReferences.Create(world, new DotsModuleRecord
+                {
+                    Name = name,
+                    Scope = scope,
+                    Uninstall = uninstall,
+                    InstallCount = 1,
+                }),
             });
 #if UNITY_EDITOR
             entityManager.SetName(entity, "DotsModule:" + name);
@@ -83,7 +88,9 @@ namespace Cuvara.DOTS.Modules
             if (world == null || !world.IsCreated || string.IsNullOrEmpty(name)) return false;
             if (!TryFind(world, name, out var entity)) return false;
 
-            world.EntityManager.DestroyEntity(entity);
+            var entityManager = world.EntityManager;
+            DotsManagedReferences.Release(entityManager.GetComponentData<DotsModuleRecordReference>(entity).Holder);
+            entityManager.DestroyEntity(entity);
             return true;
         }
 
@@ -97,7 +104,7 @@ namespace Cuvara.DOTS.Modules
             scope = default;
             if (world == null || !world.IsCreated || !TryFind(world, name, out var entity)) return false;
 
-            scope = world.EntityManager.GetComponentObject<DotsModuleRecord>(entity).Scope;
+            scope = world.EntityManager.GetComponentData<DotsModuleRecordReference>(entity).Value.Scope;
             return true;
         }
 
@@ -105,7 +112,7 @@ namespace Cuvara.DOTS.Modules
         public static int InstallCount(World world, string name)
         {
             if (world == null || !world.IsCreated || !TryFind(world, name, out var entity)) return 0;
-            return world.EntityManager.GetComponentObject<DotsModuleRecord>(entity).InstallCount;
+            return world.EntityManager.GetComponentData<DotsModuleRecordReference>(entity).Value.InstallCount;
         }
 
         /// <summary>Names of every installed module, in no particular order.</summary>
@@ -115,11 +122,11 @@ namespace Cuvara.DOTS.Modules
             if (world == null || !world.IsCreated) return result;
 
             var entityManager = world.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DotsModuleRecord>());
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DotsModuleRecordReference>());
             using var entities = query.ToEntityArray(Allocator.Temp);
             for (var i = 0; i < entities.Length; i++)
             {
-                result.Add(entityManager.GetComponentObject<DotsModuleRecord>(entities[i]).Name);
+                result.Add(entityManager.GetComponentData<DotsModuleRecordReference>(entities[i]).Value.Name);
             }
 
             return result;
@@ -145,14 +152,15 @@ namespace Cuvara.DOTS.Modules
             if (world == null || !world.IsCreated) return 0;
 
             var entityManager = world.EntityManager;
-            var records = new List<(Entity entity, DotsModuleRecord record)>();
-            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DotsModuleRecord>()))
+            var records = new List<(Entity entity, DotsModuleRecord record, UnityObjectRef<ManagedReferenceHolder> holder)>();
+            using (var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DotsModuleRecordReference>()))
             using (var entities = query.ToEntityArray(Allocator.Temp))
             {
                 for (var i = 0; i < entities.Length; i++)
                 {
-                    var record = entityManager.GetComponentObject<DotsModuleRecord>(entities[i]);
-                    if (all || record.Scope == scope) records.Add((entities[i], record));
+                    var reference = entityManager.GetComponentData<DotsModuleRecordReference>(entities[i]);
+                    var record = reference.Value;
+                    if (all || record.Scope == scope) records.Add((entities[i], record, reference.Holder));
                 }
             }
 
@@ -162,9 +170,12 @@ namespace Cuvara.DOTS.Modules
             records.Sort((a, b) => b.entity.Index.CompareTo(a.entity.Index));
 
             var count = 0;
-            foreach (var (entity, record) in records)
+            foreach (var (entity, record, holder) in records)
             {
                 record.Uninstall?.Invoke(world);
+                // The uninstaller normally unregistered (and released) the record already; Release is
+                // idempotent, so this only frees what a failed or partial uninstall left behind.
+                DotsManagedReferences.Release(holder);
                 if (world.IsCreated && entityManager.Exists(entity)) entityManager.DestroyEntity(entity);
                 count++;
             }
@@ -176,13 +187,13 @@ namespace Cuvara.DOTS.Modules
         {
             entity = Entity.Null;
             var entityManager = world.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DotsModuleRecord>());
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DotsModuleRecordReference>());
             if (query.IsEmpty) return false;
 
             using var entities = query.ToEntityArray(Allocator.Temp);
             for (var i = 0; i < entities.Length; i++)
             {
-                if (entityManager.GetComponentObject<DotsModuleRecord>(entities[i]).Name == name)
+                if (entityManager.GetComponentData<DotsModuleRecordReference>(entities[i]).Value.Name == name)
                 {
                     entity = entities[i];
                     return true;

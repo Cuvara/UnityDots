@@ -67,17 +67,20 @@ namespace Cuvara.DOTS.Views
             if (query.IsEmpty)
             {
                 entity = entityManager.CreateEntity();
-                entityManager.AddComponentObject(entity, new EntityViewRegistryReference { Registry = registry });
+                entityManager.AddComponentData(entity, new EntityViewRegistryReference
+                {
+                    Holder = DotsManagedReferences.Create(world, registry),
+                });
 #if UNITY_EDITOR
                 entityManager.SetName(entity, "EntityViewRegistry");
 #endif
             }
             else
             {
-                // Mutate the existing managed instance rather than re-adding the component: the
-                // managed add/set overloads differ per Entities version, the field write does not.
+                // Repoint the existing holder rather than re-adding the component: the singleton
+                // entity and its component stay exactly as they were, only the registry changes.
                 entity = query.GetSingletonEntity();
-                var reference = entityManager.GetComponentObject<EntityViewRegistryReference>(entity);
+                var reference = entityManager.GetComponentData<EntityViewRegistryReference>(entity);
 
                 // Replacing the registry: the views the old one holds are recycled and their entities
                 // re-request, so they reappear under the new registry on the next lifecycle tick
@@ -89,7 +92,20 @@ namespace Cuvara.DOTS.Views
                     reference.Registry?.Clear();
                 }
 
-                reference.Registry = registry;
+                var holder = reference.Holder.Value;
+                if (holder != null)
+                {
+                    holder.Target = registry;
+                }
+                else
+                {
+                    // The holder was destroyed behind the bootstrap's back (nothing in the package
+                    // does that); publish a fresh one so the singleton is never left dangling.
+                    entityManager.SetComponentData(entity, new EntityViewRegistryReference
+                    {
+                        Holder = DotsManagedReferences.Create(world, registry),
+                    });
+                }
             }
 
             InstallSystems(world);
@@ -114,7 +130,27 @@ namespace Cuvara.DOTS.Views
             using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EntityViewRegistryReference>());
             if (query.IsEmpty) return null;
 
-            return world.EntityManager.GetComponentObject<EntityViewRegistryReference>(query.GetSingletonEntity()).Registry;
+            return world.EntityManager.GetComponentData<EntityViewRegistryReference>(query.GetSingletonEntity()).Registry;
+        }
+
+        /// <summary>
+        /// The overlay buffer <see cref="ViewOverlaySystem"/> publishes, or null when it has not run
+        /// yet (it creates the buffer on its first update after <see cref="Install"/>).
+        /// </summary>
+        /// <remarks>
+        /// The supported way for host UI code to read the overlay data: the buffer is a plain object
+        /// behind the unmanaged <see cref="ViewOverlayBufferReference"/> singleton, so it cannot be
+        /// fetched with <c>GetComponentObject</c> any more. The same instance is returned every frame
+        /// for the life of the world.
+        /// </remarks>
+        public static ViewOverlayBuffer GetOverlayBuffer(World world)
+        {
+            if (world == null || !world.IsCreated) return null;
+
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ViewOverlayBufferReference>());
+            if (query.IsEmpty) return null;
+
+            return world.EntityManager.GetComponentData<ViewOverlayBufferReference>(query.GetSingletonEntity()).Value;
         }
 
         /// <summary>
@@ -214,9 +250,11 @@ namespace Cuvara.DOTS.Views
                 if (!query.IsEmpty)
                 {
                     var entity = query.GetSingletonEntity();
-                    var registry = entityManager.GetComponentObject<EntityViewRegistryReference>(entity).Registry;
+                    var reference = entityManager.GetComponentData<EntityViewRegistryReference>(entity);
+                    var registry = reference.Registry;
                     ReleaseLinks(world, registry);
                     registry?.Clear();
+                    DotsManagedReferences.Release(reference.Holder);
                     entityManager.DestroyEntity(entity);
                 }
             }

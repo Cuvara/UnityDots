@@ -8,10 +8,15 @@ namespace Cuvara.DOTS.Modules
     /// </summary>
     /// <remarks>
     /// <para>
-    /// A managed <see cref="IComponentData"/> because it carries a delegate: the uninstaller is what
-    /// lets the core assembly tear down a module it cannot name — the physics bridge lives in an
-    /// optional assembly the core never references, yet <see cref="DotsModules.UninstallScope"/>
-    /// must still be able to remove it.
+    /// A managed object because it carries a delegate: the uninstaller is what lets the core
+    /// assembly tear down a module it cannot name — the physics bridge lives in an optional
+    /// assembly the core never references, yet <see cref="DotsModules.UninstallScope"/> must still
+    /// be able to remove it.
+    /// </para>
+    /// <para>
+    /// Not a component itself: Entities 6.6 deprecates class <see cref="IComponentData"/>. The
+    /// registration entity carries an unmanaged <see cref="DotsModuleRecordReference"/> whose
+    /// <see cref="DotsModuleRecordReference.Value"/> is this record.
     /// </para>
     /// <para>
     /// One entity per module, found by <see cref="Name"/>. Two records with the same name in one
@@ -19,7 +24,7 @@ namespace Cuvara.DOTS.Modules
     /// the existing record instead of adding a second.
     /// </para>
     /// </remarks>
-    public sealed class DotsModuleRecord : IComponentData
+    public sealed class DotsModuleRecord
     {
         /// <summary>Stable module name, e.g. <c>"Views"</c>, <c>"CameraFollow"</c>, <c>"PhysicsMovement"</c>.</summary>
         public string Name;

@@ -7,13 +7,26 @@ namespace Cuvara.DOTS.Netcode
     /// reach its queue.
     /// </summary>
     /// <remarks>
-    /// A managed component for the same reason <c>EntityViewRegistryReference</c> is one: the thing
-    /// it points at is a managed object with a managed queue, and there is no unmanaged shape for
-    /// that. It is reached through <c>SystemAPI.ManagedAPI.GetSingleton</c>, which is what stops the
-    /// drain system from being Bursted — that is a property of the queue, not a choice made here.
+    /// <para>
+    /// The thing it points at is a managed object with a managed queue, and there is no unmanaged
+    /// shape for that. It was a class <see cref="IComponentData"/> until Entities 6.6 deprecated
+    /// managed components; the view now sits behind a runtime <see cref="ManagedReferenceHolder"/>
+    /// referenced through <see cref="UnityObjectRef{T}"/>, the same way
+    /// <c>EntityViewRegistryReference</c> reaches its registry.
+    /// </para>
+    /// <para>
+    /// Systems fetch it with <c>SystemAPI.GetSingleton&lt;NetworkEntityViewReference&gt;().View</c>.
+    /// <see cref="View"/> reads through <see cref="UnityObjectRef{T}.Value"/>, which is not
+    /// Burst-compatible, and that is what stops the drain system from being Bursted — a property of
+    /// the queue, not a choice made here.
+    /// </para>
     /// </remarks>
-    public sealed class NetworkEntityViewReference : IComponentData
+    public struct NetworkEntityViewReference : IComponentData
     {
-        public DotsEntityView View;
+        /// <summary>The runtime holder whose target is the <see cref="DotsEntityView"/>.</summary>
+        public UnityObjectRef<ManagedReferenceHolder> Holder;
+
+        /// <summary>The view; null once <see cref="Holder"/> has been released.</summary>
+        public DotsEntityView View => DotsManagedReferences.Get<DotsEntityView>(Holder);
     }
 }
