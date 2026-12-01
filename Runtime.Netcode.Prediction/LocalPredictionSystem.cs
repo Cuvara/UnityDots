@@ -56,7 +56,8 @@ namespace Cuvara.DOTS.Netcode.Prediction
     /// against it would diverge by construction.
     /// </para>
     /// <para>
-    /// Not Bursted: it reaches a managed predictor through a managed singleton.
+    /// Not Bursted: it reaches a managed predictor through the <see cref="UnityObjectRef{T}"/> in
+    /// <see cref="LocalPredictionReference"/>, whose <c>Value</c> is not Burst-compatible.
     /// </para>
     /// <para>
     /// <b>Never parallelise this, and the reason is not performance.</b> One predictor instance owns
@@ -103,11 +104,11 @@ namespace Cuvara.DOTS.Netcode.Prediction
 
         public void OnUpdate(ref SystemState state)
         {
-            var reference = SystemAPI.ManagedAPI.GetSingleton<LocalPredictionReference>();
+            var reference = SystemAPI.GetSingleton<LocalPredictionReference>();
             var predictor = reference.Predictor;
             if (predictor == null) return;
 
-            var view = SystemAPI.ManagedAPI.GetSingleton<NetworkEntityViewReference>().View;
+            var view = SystemAPI.GetSingleton<NetworkEntityViewReference>().View;
             if (view == null) return;
 
             // A new generation is a new server session: its ack ticks start wherever that server
