@@ -124,7 +124,9 @@ see it choose), **Teleport local** (a 30-unit server jump, past `TeleportDistanc
 snaps and zeroes its velocity), **ResetSmoothing**.
 
 Also live: the `MinimapBootstrap` buffer rendered as a UI Toolkit minimap centred on the local
-player, and `ViewOverlayReconciler` name plates tracking each entity.
+player, and `ViewOverlayReconciler` name plates tracking each entity. Both feeds are read through
+the bootstrap getters (`MinimapBootstrap.InstalledBuffer(world)`,
+`DotsViewBootstrap.GetOverlayBuffer(world)`), never as managed components.
 
 Targeting is data-driven — there is no `SetTarget` call. The `CameraFollowTarget` tag is added to
 and removed from the mirror entity, and teleport handling is `CameraFollowConfig.TeleportDistance`,
@@ -148,6 +150,9 @@ installed with `requirePhysicsPipeline: true` so a missing pipeline throws inste
 | Direct mover | `MoveData` and no body: the package's movement systems own the transform |
 | Check integrators | `AssertSingleIntegrator` over both — each has exactly one |
 | Break the guard | strips the tag off a physics body, leaving a velocity Unity.Physics integrates and nothing to keep the package's movers off it. The guard throws and names the entity; the tag is restored immediately |
+
+The event log reads the per-step buffer through `PhysicsEventsBootstrap.Buffer(world)`; the buffer
+is a plain object behind an unmanaged singleton, not a managed component.
 
 Collider leases are returned by reading `PhysicsCollider` back off the entity before destroying it.
 The library counts leases; it does not watch entities, so skipping that leaks a blob.

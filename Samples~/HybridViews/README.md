@@ -52,7 +52,10 @@ primitives, and the Console narrates what the chunk reference counts do while it
    *entity* — acquired on first sight, hidden while behind the camera or beyond 60 m, released the
    frame the entity leaves the buffer — and the box's header counts acquires/releases so recycling
    is visible. At step 3 half the labels and dots vanish with their entities; after step 6 both
-   buffers read zero. Contract: `Documentation~/MINIMAP-OVERLAY.md`.
+   buffers read zero. The sample reads the two buffers each frame through the bootstrap getters,
+   `DotsViewBootstrap.GetOverlayBuffer(world)` and `MinimapBootstrap.InstalledBuffer(world)` — they
+   are plain objects behind unmanaged singletons, not managed components, so `GetComponentObject`
+   does not reach them. Contract: `Documentation~/MINIMAP-OVERLAY.md`.
 
 ## How to run it
 

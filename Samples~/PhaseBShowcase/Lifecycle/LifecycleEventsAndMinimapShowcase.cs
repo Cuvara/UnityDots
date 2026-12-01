@@ -529,11 +529,9 @@ namespace Cuvara.DOTS.Samples.PhaseBShowcase
             _pendingSpawns.Clear();
         }
 
-        private ViewOverlayBuffer OverlayBuffer()
-        {
-            using var query = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ViewOverlayBuffer>());
-            return query.IsEmpty ? null : _world.EntityManager.GetComponentObject<ViewOverlayBuffer>(query.GetSingletonEntity());
-        }
+        // Read through the bootstrap getter: the buffer sits behind the unmanaged
+        // ViewOverlayBufferReference singleton, not a managed component.
+        private ViewOverlayBuffer OverlayBuffer() => DotsViewBootstrap.GetOverlayBuffer(_world);
 
         private void RenderMinimap()
         {
