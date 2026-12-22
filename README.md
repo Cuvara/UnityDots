@@ -5,7 +5,7 @@ view provisioning, simulation scaffolding, and an adapter that presents `com.cuv
 replicated entities as ECS entities with interpolation, prediction and lifecycle events. Built on
 Unity Entities, Burst, Collections and Mathematics.
 
-**Status: 0.27.1, plumbing complete, gameplay content absent.** The view layer, provisioning,
+**Status: 0.35.0, plumbing complete, gameplay content absent.** The view layer, provisioning,
 simulation seam, netcode adapter and prediction driver are implemented, tested in CI and wired into
 the client. Several 0.26–0.27 additions are *not* finished features: minimap, physics collision
 events and 2D sorting are data contracts with no producer; camera follow and the physics movement
@@ -220,14 +220,39 @@ Without DI: construct `EntityViewRegistry` over your `IViewAssetProvider`, call
 
 ## Installation
 
-### Git URL
+### OpenUPM (scoped registry)
+
+Add the OpenUPM scoped registry and the dependency to `Packages/manifest.json`:
 
 ```json
-"com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.27.1"
+{
+  "scopedRegistries": [
+    {
+      "name": "package.openupm.com",
+      "url": "https://package.openupm.com",
+      "scopes": [ "com.cuvara" ]
+    }
+  ],
+  "dependencies": { "com.cuvara.dots": "0.35.0" }
+}
+```
+
+The required dependencies (`com.unity.entities` 6.6.0, `com.unity.burst` 2.0.0,
+`com.unity.collections` 6.6.0, `com.unity.mathematics` 1.4.0) come from the Unity registry, so the
+core needs no extra scope. The optional `com.cuvara.netcode` needs the scopes its own README lists
+(it uses OpenUPM for its UniTask, VContainer and NuGet dependencies).
+
+The OpenUPM route works only once the package is listed on OpenUPM. The submission is pending, see
+`Documentation~/OPENUPM.md`. Until then, use the git URL below.
+
+### Git URL (fallback)
+
+```json
+"com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.0"
 ```
 
 Or **Window › Package Manager › + › Add package from git URL**:
-`https://github.com/Cuvara/UnityDots.git#v0.27.1`.
+`https://github.com/Cuvara/UnityDots.git#v0.35.0`.
 
 Optional packages are resolved by *your* manifest, not by this package's `package.json`:
 `com.cuvara.netcode` (`https://github.com/Cuvara/Netcode.git#v0.52.0`),
@@ -245,7 +270,7 @@ assemblies unless the project asks for them**. Nothing warns you: the tests are 
 
 ```json
 {
-  "dependencies": { "com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.27.1" },
+  "dependencies": { "com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.0" },
   "testables": [ "com.cuvara.dots" ]
 }
 ```
@@ -325,6 +350,7 @@ Optional, resolved by your project:
 | `Documentation~/NETCODE-INTEGRATION.md` | Adapter setup, components, interpolation, prediction |
 | `Documentation~/NETWORK-LIFECYCLE.md` | `NetworkEntitySpawned`/`Despawned` contract |
 | `Documentation~/MINIMAP-OVERLAY.md` | Minimap module, overlay consumer contract, 2D sorting decision |
+| `Documentation~/OPENUPM.md` | OpenUPM listing: package yml, submission steps, human gate |
 | `ROADMAP.md` | Done / in progress / planned, with classes |
 | `CHANGELOG.md` | Per-release detail |
 
