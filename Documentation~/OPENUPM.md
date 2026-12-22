@@ -10,14 +10,15 @@ OpenUPM reads one YAML file per package from the `openupm/openupm` repository, a
 
 ```yaml
 name: com.cuvara.dots
+aliases: []
 repoUrl: 'https://github.com/Cuvara/UnityDots'
+trackingMode: git
 displayName: Cuvara DOTS
 description: Shared DOTS/ECS building blocks for Cuvara projects — reusable components, systems, jobs and authoring helpers built on Unity Entities, Burst, Collections and Mathematics.
 licenseSpdxId: MIT
 licenseName: MIT License
 topics:
-  - dots
-  - ecs
+  - dots-and-ecs
   - utilities
 hunter: Cuvara
 gitTagPrefix: v
@@ -31,7 +32,8 @@ Notes:
 - Git tags in this repository are `vX.Y.Z`, so `gitTagPrefix` is `v`.
 - `minVersion: '0.35.0'` makes OpenUPM build from the first release with unmanaged components onward and skip older tags.
 - `createdAt` is a placeholder. Set it to the epoch milliseconds of the submission (for example `date +%s%3N`).
-- `topics` must be slugs that OpenUPM accepts. Check the current list in the OpenUPM contribution guide before submitting, and adjust if a slug is rejected.
+- `topics` must be slugs from `data/topics.yml` in the `openupm/openupm` repository. `dots-and-ecs` and `utilities` are valid slugs there. Check the file again before submitting, and adjust if a slug was renamed.
+- `aliases: []` and `trackingMode: git` match the fields in other entries in `data/packages/`, for example `com.cysharp.unitask.yml`.
 - `hunter` is the GitHub user name of the person who submits the package. Replace `Cuvara` with that person's GitHub login if the organization name is not a valid hunter.
 
 ## Steps
