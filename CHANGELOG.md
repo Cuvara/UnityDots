@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- README: the Installation section now leads with the OpenUPM scoped registry (`com.cuvara`,
+  `com.cuvara.dots` 0.35.0) and keeps the git URL as a fallback at `#v0.35.0`. The OpenUPM route
+  works once the package is listed. The status line and the testables snippet use 0.35.0.
+- Added `Documentation~/OPENUPM.md` with the OpenUPM package definition and submission steps.
+
 ## [0.35.0] - 2026-12-01
 
 Moves the package off managed components, which Entities 6.6 deprecates. Minor, not patch: five
