@@ -293,7 +293,9 @@ each asserting a **test-count floor per assembly** (a green run over zero tests 
 Not covered by any row: `Cuvara.DOTS.DI`, `Cuvara.DOTS.GameFoundation`, `Cuvara.DOTS.Physics`,
 `Cuvara.DOTS.Editor`, Android/IL2CPP, WebGL. There are **no measured performance figures** in this
 repository; the Stress Benchmark sample's tier list is configuration, not a result. Details and
-platform table: `Documentation~/SUPPORT-MATRIX.md`.
+platform table: `Documentation~/SUPPORT-MATRIX.md`. Which versions are supported, how to report an
+issue, and which netcode/SGL/uitoolkit versions are pinned together:
+`Documentation~/SUPPORT-POLICY.md`.
 
 ## Releasing
 
@@ -345,6 +347,7 @@ Optional, resolved by your project:
 | File | Contents |
 |---|---|
 | `Documentation~/SUPPORT-MATRIX.md` | Feature and module classification, tested configurations, platforms, corrections to earlier claims |
+| `Documentation~/SUPPORT-POLICY.md` | Support window, issue reporting, compatibility rows from the cross-package matrix |
 | `Documentation~/OVERVIEW.md` | Architecture and key concepts |
 | `Documentation~/VIEW-PROVISIONING.md` | View lifecycle, `ViewConfig`, chunk provisioning, providers |
 | `Documentation~/NETCODE-INTEGRATION.md` | Adapter setup, components, interpolation, prediction |

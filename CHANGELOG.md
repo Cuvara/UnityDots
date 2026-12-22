@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `com.cuvara.dots` 0.35.0) and keeps the git URL as a fallback at `#v0.35.0`. The OpenUPM route
   works once the package is listed. The status line and the testables snippet use 0.35.0.
 - Added `Documentation~/OPENUPM.md` with the OpenUPM package definition and submission steps.
+- Added `Documentation~/SUPPORT-POLICY.md`: support window (latest minor, previous minor until the
+  next ships), issue reporting, and the compatibility rows copied from rpg-mmo-server
+  `backend/docs/PACKAGE-COMPATIBILITY.md` (linked as the source). Feature classes stay in
+  `SUPPORT-MATRIX.md`. README links the policy.
 
 ## [0.35.0] - 2026-12-01
 
