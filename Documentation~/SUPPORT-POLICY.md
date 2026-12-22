@@ -1,0 +1,92 @@
+# Support policy
+
+Support policy for `com.cuvara.dots`. It covers three things:
+
+- the support window,
+- how to report an issue,
+- the compatibility rows for this package.
+
+The matrix rows below are copied from
+[PACKAGE-COMPATIBILITY.md](https://github.com/Cuvara/rpg-mmo-server/blob/develop/backend/docs/PACKAGE-COMPATIBILITY.md)
+**as of 2026-12-22**. That file is the canonical record. If this page and that file differ,
+that file wins.
+
+## Support window
+
+Applies to every row below and to every package in the matrix:
+
+- The **latest minor** (`0.N`) is supported.
+- The **previous minor** (`0.N-1`) gets fixes until the next minor (`0.N+1`) ships.
+  Example: with netcode `0.53` latest, `0.52` gets fixes until `0.54` ships.
+- All four packages are pre-1.0: **any minor may break**. Before moving a pin across a
+  minor, read the package's `CHANGELOG.md` entry for that release. Where a release has
+  migration notes they sit in that entry (UnityDots: `### Migration` subsections; Netcode:
+  inline under a **BREAKING** item; UIToolkit: `Documentation~/MIGRATION-0.8.md` for 0.8).
+  SGL changes are in `Shared.GameLogic/CHANGELOG.md`.
+- An engine contract MAJOR bump is a breaking change for any customer SGL; a MINOR bump is
+  additive.
+
+For this package, the migration notes are the `### Migration` subsections in
+[CHANGELOG.md](../CHANGELOG.md).
+
+The Unity floor below is part of the window: a package minor does not support an editor
+below its floor.
+
+## Compatibility matrix
+
+| Engine contract | SGL tag | com.cuvara.netcode | com.cuvara.dots | com.cuvara.uitoolkit | Status |
+|-----------------|---------|--------------------|-----------------|----------------------|--------|
+| **0.2** | `sgl-v0.10.0` | `v0.53.0` | `v0.35.0` | `v0.10.0` | **Current** |
+| 0.1 | `sgl-v0.9.0` | `v0.53.0` | `v0.35.0` | `v0.10.0` | Superseded 2026-12-09 |
+
+A row means the client pinned this set of versions together on `develop`. It does not mean
+that the CI of this package ran against that set.
+
+## Unity floor
+
+| Package | `package.json` `"unity"` | Source |
+|---------|--------------------------|--------|
+| com.cuvara.dots `0.35.0` | `6000.6` | UnityDots `1807fae` `package.json` |
+
+**Unity floor is 6000.6** for the three client packages. SGL declares a lower floor
+(`6000.3`) because it is pure C# with no Unity dependency.
+
+## CI pins
+
+| Package CI | Pins | Current row | Lag | Source |
+|------------|------|-------------|-----|--------|
+| UnityDots | netcode `v0.52.0` | `v0.53.0` | 1 minor | UnityDots `1807fae` `.github/workflows/ci.yml` (`com.cuvara.netcode` entries) |
+| UnityDots | `sgl-v0.7.0` | `sgl-v0.10.0` | 3 minors, and no contract file at that tag | UnityDots `1807fae` `.github/workflows/ci.yml` (`com.rpgmmo.shared-gamelogic` entries) |
+
+- UnityDots declares no `com.cuvara.netcode` or SGL dependency in `package.json`
+  (neither `dependencies` nor any `x-*` key; `dependencies` lists Entities, Burst,
+  Collections, Mathematics only). The CI rows add both by hand.
+
+## Feature classes
+
+This page does not classify features. See [SUPPORT-MATRIX.md](SUPPORT-MATRIX.md) for the
+classification of each feature and module, the tested configurations and the platforms.
+
+Only features classed **implemented** and **integrated in client** are in support scope.
+Features classed **data-contract-only**, **sample-only** or **planned** are not supported
+features.
+
+## Reporting an issue
+
+Open a GitHub issue at <https://github.com/Cuvara/UnityDots/issues>.
+
+First check the support window. For a version outside it, the answer is to upgrade.
+
+Include:
+
+- the package version or git tag,
+- the Unity editor version,
+- the Entities version,
+- the netcode and SGL pins, if present,
+- the platform and scripting backend,
+- a minimal repro,
+- the expected result and the actual result.
+
+Do not report a security problem in a public issue. Use GitHub private vulnerability
+reporting on the repository (the Security tab). If that is not available, open an issue that
+asks for a private contact. Put no details of the problem in that issue.
