@@ -55,8 +55,17 @@ that the CI of this package ran against that set.
 
 | Package CI | Pins | Current row | Lag | Source |
 |------------|------|-------------|-----|--------|
-| UnityDots | netcode `v0.52.0` | `v0.53.0` | 1 minor | UnityDots `1807fae` `.github/workflows/ci.yml` (`com.cuvara.netcode` entries) |
-| UnityDots | `sgl-v0.7.0` | `sgl-v0.10.0` | 3 minors, and no contract file at that tag | UnityDots `1807fae` `.github/workflows/ci.yml` (`com.rpgmmo.shared-gamelogic` entries) |
+| UnityDots | netcode `v0.56.0` | `v0.53.0` | CI is 3 minors ahead of the Current row | UnityDots `0883dde` `.github/workflows/ci.yml` (`com.cuvara.netcode` entries) |
+| UnityDots | `sgl-v0.12.0` | `sgl-v0.10.0` | CI is 2 minors ahead of the Current row; the contract file at `sgl-v0.12.0` reads `0.2`, the same as the Current row | UnityDots `0883dde` `.github/workflows/ci.yml` (`com.rpgmmo.shared-gamelogic` entries) |
+
+The client `develop` manifest (IndieRPGMMOAdventure `origin/develop`, read 2026-12-25) pins
+netcode `v0.54.0`, `sgl-v0.14.0`, dots `v0.35.0` and uitoolkit `v0.12.0`. Against that
+manifest, UnityDots CI is 2 minors ahead for netcode (`v0.56.0` vs `v0.54.0`) and 2 minors
+**behind** for SGL (`sgl-v0.12.0` vs `sgl-v0.14.0`). The Current row above is older than the
+client manifest: it still reflects the 2026-12-22 revision of the canonical file. The CI
+netcode pin therefore leads both the Current row and the client `develop` pin; the CI SGL pin
+leads the Current row but trails the client `develop` pin. The pins are not a statement that
+the client has integrated those versions.
 
 - UnityDots declares no `com.cuvara.netcode` or SGL dependency in `package.json`
   (neither `dependencies` nor any `x-*` key; `dependencies` lists Entities, Burst,
