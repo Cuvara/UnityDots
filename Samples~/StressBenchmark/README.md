@@ -30,6 +30,9 @@ Launch any player with command-line flags:
 
 # No physics
 ./IndieRPGMMOAdventure.exe -stress-pure -stress-no-physics
+
+# Skip every tier above 1M entities (low-RAM machine; 0 or absent = no limit)
+./IndieRPGMMOAdventure.exe -stress-pure -stress-max-entities 1000000
 ```
 
 ## Output
