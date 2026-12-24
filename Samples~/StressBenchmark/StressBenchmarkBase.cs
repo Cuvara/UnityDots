@@ -27,6 +27,8 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
         [SerializeField] internal float boundsExtent = 200f;
         [SerializeField] internal bool enablePhysics = true;
         [SerializeField] [Range(0f, 1f)] internal float physicsRatio = 0.3f;
+        [Tooltip("Tiers with more entities than this are skipped (and logged), e.g. when the machine has too little free RAM.")]
+        [SerializeField] internal int maxEntities = int.MaxValue;
 
         protected World world;
         protected NativeList<Entity> allEntities;
@@ -118,6 +120,18 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
         private void SpawnTier(int index)
         {
             var tier = tiers[index];
+
+            if (tier.EntityCount > maxEntities)
+            {
+                Debug.LogWarning($"[STRESS-BENCH] Skipping tier {tier.Label} " +
+                                 $"({tier.EntityCount:N0} entities) — above the {maxEntities:N0} entity limit.");
+                currentTier++;
+                if (currentTier < tiers.Length)
+                    SpawnTier(currentTier);
+                else
+                    OnAllTiersComplete();
+                return;
+            }
 
             // Check available memory before attempting large tiers.
             var estimatedMb = (long)tier.EntityCount * 128 / (1024 * 1024);

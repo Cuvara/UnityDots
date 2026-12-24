@@ -35,6 +35,16 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
         {
             Debug.Log($"[STRESS-BENCH] Mode: Hybrid (views capped at {maxViewEntities:N0}).");
 
+            // The base class assigns `world` only inside its own Start, which runs last here, so the
+            // view bootstrap below would otherwise receive a null world.
+            world = World.DefaultGameObjectInjectionWorld;
+            if (world == null)
+            {
+                Debug.LogError("[STRESS-BENCH] No default ECS world.");
+                enabled = false;
+                return;
+            }
+
             viewProvider = new PrimitiveViewProvider();
             viewRegistry = new EntityViewRegistry(viewProvider);
             DotsViewBootstrap.Install(world, viewRegistry);
