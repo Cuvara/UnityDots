@@ -4,6 +4,8 @@ This page describes how to list `com.cuvara.dots` on [OpenUPM](https://openupm.c
 
 Until the package is listed, the OpenUPM install route in the README does not work. Use the git URL fallback (`#v0.35.0`) in that case.
 
+Status 2026-12-25: not listed; owner gate.
+
 ## Package file
 
 OpenUPM reads one YAML file per package from the `openupm/openupm` repository, at `data/packages/com.cuvara.dots.yml`. Use this content:

@@ -14,6 +14,7 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
     /// <item><c>-stress-quick</c> — use quick tiers (100 → 1K → 10K → 1M only).</item>
     /// <item><c>-stress-warmup N</c> — warmup seconds per tier (default 3).</item>
     /// <item><c>-stress-view-cap N</c> — max view entities for hybrid (default 50000).</item>
+    /// <item><c>-stress-max-entities N</c> — skip every tier larger than N entities (0 or absent: no limit).</item>
     /// </list>
     /// </remarks>
     public static class StressBenchmarkBootstrap
@@ -36,6 +37,10 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
             var quick = Has(args, "-stress-quick");
             var warmup = Float(args, "-stress-warmup", 3f);
             var viewCap = (int)Float(args, "-stress-view-cap", 50000f);
+            // 0 or absent means no limit. Parsed as a float sentinel: int.MaxValue does not round-trip
+            // through float (2147483648f), so a clamped cast would overflow on the default path.
+            var maxArg = Float(args, "-stress-max-entities", 0f);
+            var maxEntities = maxArg >= 1f && maxArg < int.MaxValue ? (int)maxArg : int.MaxValue;
 
             var host = new GameObject(pure ? "PureDotsBenchmark" : "HybridBenchmark");
             UnityEngine.Object.DontDestroyOnLoad(host);
@@ -46,6 +51,7 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
                 bench.enablePhysics = !noPhysics;
                 bench.useDefaultTiers = !quick;
                 bench.warmupPerTier = warmup;
+                bench.maxEntities = maxEntities;
             }
             else
             {
@@ -53,6 +59,7 @@ namespace Cuvara.DOTS.Samples.StressBenchmark
                 bench.enablePhysics = !noPhysics;
                 bench.useDefaultTiers = !quick;
                 bench.warmupPerTier = warmup;
+                bench.maxEntities = maxEntities;
             }
 
             Debug.Log($"[StressBenchmarkBootstrap] {(pure ? "Pure DOTS" : "Hybrid")} " +

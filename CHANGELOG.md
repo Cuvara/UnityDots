@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.1] - 2026-12-25
+
+Patch, not minor: CI pins, a StressBenchmark sample fix, a recorded sample run and docs. Nothing in
+`Runtime*/`, `Editor/` or `Tests/` changed, so no public API, behaviour or scheduling change and
+no migration. The sample gains one optional command-line flag (`-stress-max-entities`); without
+it the sample runs as before, except that hybrid mode now works.
+
+Compatibility: Unity 6000.6.7f1 (floor 6000.6); `com.unity.entities` 6.6.0, `com.unity.collections`
+6.6.0, `com.unity.burst` 2.0.0, `com.unity.mathematics` 1.4.0, `com.unity.physics` 6.6.0 (optional)
+(all unchanged); `com.frostbun.*` (unchanged). CI third-party pins unchanged: VContainer 1.18.0,
+UniTask 2.5.11, MessagePipe (+ `.vcontainer`) 1.8.2, R3 1.3.1. Moved CI pins:
+
+- `com.rpgmmo.shared-gamelogic`: sgl-v0.7.0 -> sgl-v0.12.0 (CI rows netcode-absent,
+  netcode-present, full-stack). Shared.GameLogic Movement, Systems, GameConstants and GoldenVectors
+  are byte-identical between the two tags; only additive files changed.
+- `com.cuvara.netcode`: v0.52.0 -> v0.56.0 (CI rows netcode-present, full-stack).
+
+Evidence: pending CI for the release commit (rows core-only, netcode-absent, netcode-present,
+physics, full-stack, gamefoundation). It is the first CI run of netcode v0.56.0 with sgl-v0.12.0.
+
+### Fixed
+
+- StressBenchmark sample: `HybridBenchmark` passed a null world to `DotsViewBootstrap.Install`, so
+  `-stress-hybrid` never ran. It now takes `World.DefaultGameObjectInjectionWorld` and disables
+  itself with an error when there is no default world.
+
+### Added
+
+- StressBenchmark sample: `-stress-max-entities N` flag (and `maxEntities` field) that skips every
+  tier above N entities and logs the skip; 0 or absent means no limit.
+
+### Changed
+
+- CI pins `com.rpgmmo.shared-gamelogic` at `sgl-v0.12.0` (was `sgl-v0.7.0`) and
+  `com.cuvara.netcode` at `v0.56.0` (was `v0.52.0`) in the netcode-absent, netcode-present and
+  full-stack rows; the README install and CI tables follow.
+
 ### Documentation
 
 - README: the Installation section now leads with the OpenUPM scoped registry (`com.cuvara`,
@@ -17,6 +54,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   next ships), issue reporting, and the compatibility rows copied from rpg-mmo-server
   `backend/docs/PACKAGE-COMPATIBILITY.md` (linked as the source). Feature classes stay in
   `SUPPORT-MATRIX.md`. README links the policy.
+- Added `Documentation~/evidence/2026-12-24-sample-runs.md`, a recorded local Editor Play-mode run:
+  PhaseBShowcase 4/4 scenes PASS (82/82 autorun steps); StressBenchmark pure and hybrid tiers 100
+  to 10M measured, 100M skipped for lack of RAM. One local run, not a capacity claim.
+- `SUPPORT-MATRIX.md` refreshed for the 0.35.x source: header and every row re-checked against
+  `Runtime*/`, `Tests/`, `ci.yml` (CI pins netcode `v0.56.0`, `sgl-v0.12.0`) and the client at
+  `b9b9720`; test counts per assembly against the CI floors; rows added for view-config
+  validation, module lifecycle, managed-state interop, ingestion metrics, entity pose and game
+  events, `SpatialQuery`, and the AnimationAndEvents and PhaseBShowcase samples; links the
+  2026-12-24 sample-run record; ECS remote interpolation is classed implemented (the client does
+  not call `SetStateAtTick`); network lifecycle events are classed integrated in client; stale
+  "in progress" wording removed.
+- `SUPPORT-POLICY.md` CI pins now match `ci.yml` and state the lag against the client `develop`
+  pins. `OPENUPM.md` carries a dated status line (not listed; owner gate).
 
 ## [0.35.0] - 2026-12-01
 
