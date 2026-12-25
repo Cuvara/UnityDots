@@ -184,7 +184,7 @@ and:
 | **full stack** | netcode `v0.57.0`, `sgl-v0.12.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 41, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
 | **GameFoundation present** | `com.frostbun.unit.pooling` 1.1.2, `.resourcemanagement` 1.1.1, UniTask 2.5.11, VContainer 1.18.0 (OpenUPM `com.frostbun`) | `GameFoundation` | `Netcode`, `.Prediction`, `GameLogic`, `Physics` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics == 0. **No test assembly** — presence is the whole assertion | `results-with-gamefoundation` |
 
-The CI netcode pin (`v0.57.0`) is 3 minors ahead of the client project's manifest (`v0.54.0`); the CI
+The CI netcode pin (`v0.57.0`) equals the client project's manifest pin at client `4e802cf`; the CI
 SGL pin (`sgl-v0.12.0`) is 2 minors **behind** the client's `sgl-v0.14.0`. The pins are
 part of the configuration under test; bump them with the client (see `RELEASE.md › Compatibility
 evidence`) and read the lag in `SUPPORT-POLICY.md`.
