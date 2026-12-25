@@ -25,14 +25,15 @@ namespace Cuvara.DOTS.Tests.GameLogic
     /// </remarks>
     internal static class GoldenMovementVectors
     {
-        private const string PackageName = "com.rpgmmo.shared-gamelogic";
+        internal const string PackageName = "com.rpgmmo.shared-gamelogic";
 
         /// <summary>
         /// Fixture directory, resolved through the package manager rather than by an
         /// <c>Assets/</c>-relative path: a git package lives under
         /// <c>Library/PackageCache/&lt;name&gt;@&lt;hash&gt;</c> and the hash moves with the tag.
+        /// Throws when the package or the directory is missing, so no caller can go green on nothing.
         /// </summary>
-        private static string Directory
+        internal static string Directory
         {
             get
             {
