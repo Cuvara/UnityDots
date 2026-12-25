@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README install references (Git URL, manifest snippets, testables snippet, status line) and
   `Documentation~/OPENUPM.md` release references move from `v0.35.0` to `v0.35.1`. The README
   tested-configurations table, `SUPPORT-MATRIX.md` and `SUPPORT-POLICY.md` state the new CI netcode
-  pin. `Runtime*/`, `Editor/` and `Tests/` are unchanged and byte-identical to `v0.35.1`.
+  pin. `Runtime*/`, `Editor/` and `Samples~/` are unchanged and byte-identical to `v0.35.1`
+  (`Tests/` gains `GoldenVectorPinTests` in this release).
 - Docs sync to the `sgl-v0.14.0` CI pin: `README.md` (GameLogic floor 44, SGL pin), `SUPPORT-MATRIX.md`
   (SGL pin equals the client pin, seam row and CI rows at 44) and `SUPPORT-POLICY.md` (CI pin
   `sgl-v0.14.0`, engine contract `0.4` read from the tag, no longer behind the client).

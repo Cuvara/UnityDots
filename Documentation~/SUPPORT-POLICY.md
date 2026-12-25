@@ -61,7 +61,7 @@ still wins.
 | Package CI | Pins | Current row | Lag | Source |
 |------------|------|-------------|-----|--------|
 | UnityDots | netcode `v0.57.0` | `v0.53.0` | CI is 4 minors ahead of the Current row | UnityDots `c102e7f` (`origin/main`) `.github/workflows/ci.yml` (`com.cuvara.netcode` entries) |
-| UnityDots | `sgl-v0.14.0` | `sgl-v0.10.0` | CI is 4 minors ahead of the Current row; the contract file `tools/sgl-template/engine-contract-version` at `sgl-v0.14.0` reads `0.4`, ahead of the Current row's `0.2` | UnityDots branch `chore/packages/s24-packages-catchup-dots-vectors-0140` `.github/workflows/ci.yml` (`com.rpgmmo.shared-gamelogic` entries) |
+| UnityDots | `sgl-v0.14.0` | `sgl-v0.10.0` | CI is 4 minors ahead of the Current row; the contract file `tools/sgl-template/engine-contract-version` at `sgl-v0.14.0` reads `0.4`, ahead of the Current row's `0.2` | UnityDots `ed33bfa` `.github/workflows/ci.yml` (`com.rpgmmo.shared-gamelogic` entries) |
 
 The client `develop` manifest (IndieRPGMMOAdventure `4e802cf`, read 2026-12-25) pins
 netcode `v0.57.0`, `sgl-v0.14.0`, dots `v0.35.1` and uitoolkit `v0.12.0`. Against that

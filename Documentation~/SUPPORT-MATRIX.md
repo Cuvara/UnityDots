@@ -1,11 +1,14 @@
 # Support matrix
 
-What is in `com.cuvara.dots` **as of the source at `origin/main` `c102e7f` (release 0.35.1, tag
-`v0.35.1` = `1f87b69`, plus CI-pin and docs changes after the tag)**, classified by how far each
-feature actually goes. Between the tag and `c102e7f` only `.github/workflows/ci.yml`, `CHANGELOG.md`,
-`README.md`, `Documentation~/OPENUPM.md`, `Documentation~/SUPPORT-MATRIX.md` and
-`Documentation~/SUPPORT-POLICY.md` changed, so `Runtime*/`, `Editor/`, `Tests/` and `Samples~/` are
-byte-identical to the `v0.35.1` tag. Last refreshed 2026-12-25.
+What is in `com.cuvara.dots` **as of the source on branch
+`chore/packages/s24-packages-catchup-dots-vectors-0140` (S24, based on `origin/main` `a02b129`;
+release 0.35.1, tag `v0.35.1` = `1f87b69`, plus CI-pin, test and docs changes after the tag)**,
+classified by how far each feature actually goes. After the tag these paths changed:
+`.github/workflows/ci.yml`, `CHANGELOG.md`, `README.md`, `Documentation~/OPENUPM.md`,
+`Documentation~/SUPPORT-MATRIX.md`, `Documentation~/SUPPORT-POLICY.md`, the new
+`Tests/Editor.GameLogic/GoldenVectorPinTests.cs` and the visibility of `GoldenMovementVectors` in
+`Tests/Editor.GameLogic/GoldenMovementVectors.cs`. `Runtime*/`, `Editor/` and `Samples~/` are
+byte-identical to the `v0.35.1` tag; `Tests/` is not. Last refreshed 2026-12-25.
 
 Written from the tree and cross-checked against:
 
