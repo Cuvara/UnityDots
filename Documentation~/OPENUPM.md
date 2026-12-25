@@ -2,7 +2,7 @@
 
 This page describes how to list `com.cuvara.dots` on [OpenUPM](https://openupm.com), so consumers can install it from a scoped registry instead of a git URL.
 
-Until the package is listed, the OpenUPM install route in the README does not work. Use the git URL fallback (`#v0.35.0`) in that case.
+Until the package is listed, the OpenUPM install route in the README does not work. Use the git URL fallback (`#v0.35.1`) in that case.
 
 Status 2026-12-25: not listed; owner gate.
 
@@ -45,7 +45,7 @@ Notes:
 3. Open a pull request to `openupm/openupm`.
 4. Wait for the OpenUPM review and merge. After the merge, the build pipeline publishes the existing `v*` tags that match `minVersion`.
 5. Verify the listing:
-   - Open <https://openupm.com/packages/com.cuvara.dots/> and check that version `0.35.0` shows a successful build.
+   - Open <https://openupm.com/packages/com.cuvara.dots/> and check that version `0.35.1` shows a successful build.
    - In a test Unity project, run `openupm add com.cuvara.dots`, or paste the manifest snippet from the README install section.
 
 ## Consumer scopes
@@ -60,8 +60,8 @@ A person submits the pull request to `openupm/openupm`. An agent must not open i
 
 Before the person submits:
 
-- Confirm the tag `v0.35.0` exists on `Cuvara/UnityDots` and that `package.json` version matches.
+- Confirm the tag `v0.35.1` exists on `Cuvara/UnityDots` and that `package.json` version matches.
 - Confirm the repository is public and `LICENSE` is present.
 - Fill `createdAt` and check `topics` and `hunter`.
 
-The README OpenUPM route works only after the listing is merged and the build for `0.35.0` succeeds.
+The README OpenUPM route works only after the listing is merged and the build for `0.35.1` succeeds.

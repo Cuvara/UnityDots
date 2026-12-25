@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- CI pins `com.cuvara.netcode` at `v0.57.0` (was `v0.56.0`) in the netcode-present and full-stack
+  rows; `sgl-v0.12.0` stays, because Netcode `v0.57.0` names `sgl-v0.12.0` in its
+  `x-manualDependencies`.
+- README install references (Git URL, manifest snippets, testables snippet, status line) and
+  `Documentation~/OPENUPM.md` release references move from `v0.35.0` to `v0.35.1`. The README
+  tested-configurations table, `SUPPORT-MATRIX.md` and `SUPPORT-POLICY.md` state the new CI netcode
+  pin. `Runtime*/`, `Editor/` and `Tests/` are unchanged and byte-identical to `v0.35.1`.
+
 ## [0.35.1] - 2026-12-25
 
 Patch, not minor: CI pins, a StressBenchmark sample fix, a recorded sample run and docs. Nothing in
