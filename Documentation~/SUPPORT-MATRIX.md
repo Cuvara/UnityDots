@@ -3,7 +3,7 @@
 What is in `com.cuvara.dots` **as of the source at the topic head `feat/packages/s14-packages-mvp`
 (0.35.0 plus the S14 changes)**, classified by how far each feature actually goes. The S14 changes
 touch only `.github/workflows/ci.yml`, `Samples~/StressBenchmark`, `README.md`, `CHANGELOG.md` and `Documentation~/`;
-`Runtime*/`, `Editor/` and `Tests/` are byte-identical to the `v0.35.0` tag. Last refreshed
+`Runtime*/`, `Editor/` and `Tests/` are byte-identical to the `v0.35.1` tag. Last refreshed
 2026-12-25.
 
 Written from the tree and cross-checked against:
@@ -11,7 +11,7 @@ Written from the tree and cross-checked against:
 - the consuming client, `IndieRPGMMOAdventure` at `origin/develop` (`b9b9720`), on Unity
   **6000.6.7f1**, whose manifest pins `https://github.com/Cuvara/UnityDots.git#v0.35.0` (with
   `com.cuvara.netcode` `#v0.54.0`, `com.cuvara.uitoolkit` `#v0.12.0` and `sgl-v0.14.0` in that same manifest);
-- the CI workflow `.github/workflows/ci.yml`, whose rows pin `com.cuvara.netcode` **`v0.56.0`** and
+- the CI workflow `.github/workflows/ci.yml`, whose rows pin `com.cuvara.netcode` **`v0.57.0`** and
   `com.rpgmmo.shared-gamelogic` **`sgl-v0.12.0`**. The netcode pin is ahead of the client's; the SGL
   pin is **behind** the client's `sgl-v0.14.0`; see `SUPPORT-POLICY.md` for the lag.
 
@@ -103,7 +103,7 @@ or publishes, who owns what, and how it is torn down.
 
 | | |
 |---|---|
-| Dependencies | core + `com.cuvara.netcode` **≥ 0.40.0** (`versionDefines` in `Cuvara.DOTS.Netcode.asmdef` → `CUVARA_NETCODE`; absent → assembly compiled out). The floor was 0.19.0 through 0.27.1, 0.31.0 in 0.28.0, and 0.40.0 since 0.30.0 (`IEntityPoseView.SetPose`'s fourth parameter). The assembly also references `Shared.GameLogic`, a netcode dependency that the CI rows pin by hand. **No CI row builds against the floor versions**: the netcode rows pin `v0.56.0`. |
+| Dependencies | core + `com.cuvara.netcode` **≥ 0.40.0** (`versionDefines` in `Cuvara.DOTS.Netcode.asmdef` → `CUVARA_NETCODE`; absent → assembly compiled out). The floor was 0.19.0 through 0.27.1, 0.31.0 in 0.28.0, and 0.40.0 since 0.30.0 (`IEntityPoseView.SetPose`'s fourth parameter). The assembly also references `Shared.GameLogic`, a netcode dependency that the CI rows pin by hand. **No CI row builds against the floor versions**: the netcode rows pin `v0.57.0`. |
 | Installation | `DotsNetcodeBootstrap.Install(world, view, interpolation = default)` after `DotsViewBootstrap.Install`. Publishes `NetworkEntityViewReference` (unmanaged, `UnityObjectRef<ManagedReferenceHolder>` to the view), `InterpolationSettings` + `InterpolationTimeline` (blittable, one entity); creates the drain (`NetworkViewCommandSystem`) in `SnapshotApplyGroup`, the two interpolation systems in `ViewInterpolationGroup` and `EntityPoseViewSystem` in `ViewTransformSyncGroup`. Idempotent: a second call replaces the referenced view and re-seeds settings; the timeline is never reset. |
 | Update groups | Drain: `SnapshotApplyGroup` (Initialization). Interpolation clock + evaluator: `ViewInterpolationGroup` (Presentation, before `ViewLifecycleGroup`). Pose to receivers: `ViewTransformSyncGroup`. |
 | Singletons | Requires `NetworkEntityViewReference` (drain), `InterpolationSettings`/`InterpolationTimeline` (interpolation). |
@@ -177,20 +177,21 @@ and:
 |---|---|---|---|---|---|
 | **no optional packages** | — (four Unity pins) | `Runtime`, `Editor` | `Netcode`, `.Prediction`, `GameLogic`, `Physics`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics, DI == 0 | `results-core-only` |
 | **netcode absent** | `com.rpgmmo.shared-gamelogic` `sgl-v0.12.0` | `GameLogic` | `Netcode`, `.Prediction`, `Physics`, `DI`, `GameFoundation` | + GameLogic ≥ 41; Netcode, Prediction, Physics, DI == 0 | `results-without-netcode` |
-| **netcode present** | `com.cuvara.netcode` **`v0.56.0`**, `sgl-v0.12.0`, OpenUPM scope (netcode's own UniTask/VContainer/NuGet) | `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | + Netcode ≥ 120, Prediction ≥ 37; Physics == 0. `DI` **observed only** (VContainer arrives through netcode; MessagePipe does not) | `results-with-netcode` |
+| **netcode present** | `com.cuvara.netcode` **`v0.57.0`**, `sgl-v0.12.0`, OpenUPM scope (netcode's own UniTask/VContainer/NuGet) | `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | + Netcode ≥ 120, Prediction ≥ 37; Physics == 0. `DI` **observed only** (VContainer arrives through netcode; MessagePipe does not) | `results-with-netcode` |
 | **physics present** | `com.unity.physics` **6.6.0** | `Physics`, `Tests.Physics` | `Netcode`, `.Prediction`, `GameLogic`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, **Physics ≥ 35**; others == 0 | `results-with-physics` |
-| **full stack** | netcode `v0.56.0`, `sgl-v0.12.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 41, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
+| **full stack** | netcode `v0.57.0`, `sgl-v0.12.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 41, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
 | **GameFoundation present** | `com.frostbun.unit.pooling` 1.1.2, `.resourcemanagement` 1.1.1, UniTask 2.5.11, VContainer 1.18.0 (OpenUPM `com.frostbun`) | `GameFoundation` | `Netcode`, `.Prediction`, `GameLogic`, `Physics` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics == 0. **No test assembly** — presence is the whole assertion | `results-with-gamefoundation` |
 
-The CI netcode pin (`v0.56.0`) is 2 minors ahead of the client project's manifest (`v0.54.0`); the CI
+The CI netcode pin (`v0.57.0`) is 3 minors ahead of the client project's manifest (`v0.54.0`); the CI
 SGL pin (`sgl-v0.12.0`) is 2 minors **behind** the client's `sgl-v0.14.0`. The pins are
 part of the configuration under test; bump them with the client (see `RELEASE.md › Compatibility
 evidence`) and read the lag in `SUPPORT-POLICY.md`.
 
 **CI result status.** The last completed CI runs listed by `gh run list` (checked 2026-12-25) are
-green on `main` at `e4326b5`, which carries the pins `v0.52.0` / `sgl-v0.7.0`. The pins in the
-table (`v0.56.0`, `sgl-v0.12.0`) arrive with the S14 topic branch; no CI run on them was listed at
-that time, so the table states the configuration, not a green result.
+green on `main` at `e4326b5`, which carries the pins `v0.52.0` / `sgl-v0.7.0`. The S14 topic
+branch moved the pins to `v0.56.0` / `sgl-v0.12.0`; the S16 follow-up moved netcode to `v0.57.0`
+(the pins in the table). No CI run on `v0.57.0` was listed at that time, so the table states the
+configuration, not a green result.
 
 ### Test assemblies — mode, gate, what they prove
 
