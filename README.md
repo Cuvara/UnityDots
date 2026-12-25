@@ -26,7 +26,7 @@ sample-only / data-contract-only / planned, and records what CI actually tests.
 | `Runtime.Physics/` | `Cuvara.DOTS.Physics` | `CUVARA_DOTS_PHYSICS` — `com.unity.physics` ≥ 1.0.0; not auto-referenced | Body factory, spatial queries, `MoveData` → `PhysicsVelocity` bridge. **No collision/trigger collector.** | untested, not in CI |
 | `Editor/` | `Cuvara.DOTS.Editor` | Editor | DOTS View Debug window | untested |
 | `Tests/Editor/`, `Tests/Runtime/` | `Cuvara.DOTS.Tests.Editor`, `.Runtime` | tests | Core EditMode / PlayMode tests | CI floors 30 / 29 |
-| `Tests/Editor.Netcode/`, `Tests/Editor.Prediction/`, `Tests/Editor.GameLogic/` | `Cuvara.DOTS.Tests.*` | as their runtime assembly | Adapter, prediction, shared-logic parity | CI floors 120 / 37 / 41 |
+| `Tests/Editor.Netcode/`, `Tests/Editor.Prediction/`, `Tests/Editor.GameLogic/` | `Cuvara.DOTS.Tests.*` | as their runtime assembly | Adapter, prediction, shared-logic parity | CI floors 120 / 37 / 44 |
 | `Samples~/` | `Cuvara.DOTS.Samples.*` | per sample | Hybrid Views (scene), Networked Prediction (live backend), Stress Benchmark | sample-only |
 
 Optional assemblies are gated by asmdef `versionDefines` + `defineConstraints`: with the dependency
@@ -256,7 +256,7 @@ Or **Window › Package Manager › + › Add package from git URL**:
 
 Optional packages are resolved by *your* manifest, not by this package's `package.json`:
 `com.cuvara.netcode` (`https://github.com/Cuvara/Netcode.git#v0.57.0`),
-`com.rpgmmo.shared-gamelogic` (`https://github.com/Cuvara/rpg-mmo-server.git?path=/backend/gameserver-dotnet/Shared.GameLogic#sgl-v0.12.0`),
+`com.rpgmmo.shared-gamelogic` (`https://github.com/Cuvara/rpg-mmo-server.git?path=/backend/gameserver-dotnet/Shared.GameLogic#sgl-v0.14.0`),
 VContainer, MessagePipe, UniT, `com.unity.physics`.
 
 ### Embedded
@@ -287,8 +287,8 @@ each asserting a **test-count floor per assembly** (a green run over zero tests 
 | Row | Extra packages | Netcode/Prediction/GameLogic test assemblies |
 |---|---|---|
 | no optional packages | — | all three must be absent |
-| netcode absent | `sgl-v0.12.0` | GameLogic ≥ 41; Netcode/Prediction absent |
-| netcode present | `com.cuvara.netcode#v0.57.0`, `sgl-v0.12.0`, OpenUPM scope | Netcode ≥ 120, Prediction ≥ 37, GameLogic ≥ 41 |
+| netcode absent | `sgl-v0.14.0` | GameLogic ≥ 44; Netcode/Prediction absent |
+| netcode present | `com.cuvara.netcode#v0.57.0`, `sgl-v0.14.0`, OpenUPM scope | Netcode ≥ 120, Prediction ≥ 37, GameLogic ≥ 44 |
 
 Not covered by any row: `Cuvara.DOTS.DI`, `Cuvara.DOTS.GameFoundation`, `Cuvara.DOTS.Physics`,
 `Cuvara.DOTS.Editor`, Android/IL2CPP, WebGL. There are **no measured performance figures** in this
