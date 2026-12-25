@@ -14,8 +14,8 @@ Written from the tree and cross-checked against:
   `com.cuvara.netcode` `#v0.57.0`, `com.cuvara.uitoolkit` `#v0.12.0` and `sgl-v0.14.0` in that same manifest).
   The per-row client integration claims in section 2 were read at client `b9b9720` and not re-read at `4e802cf`;
 - the CI workflow `.github/workflows/ci.yml`, whose rows pin `com.cuvara.netcode` **`v0.57.0`** and
-  `com.rpgmmo.shared-gamelogic` **`sgl-v0.12.0`**. The netcode pin now equals the client's; the SGL
-  pin is **behind** the client's `sgl-v0.14.0`; see `SUPPORT-POLICY.md` for the lag.
+  `com.rpgmmo.shared-gamelogic` **`sgl-v0.14.0`**. Both pins now equal the client's; there is no
+  lag (see `SUPPORT-POLICY.md`).
 
 The package targets Unity **6000.6.7f1** (`package.json` `unity` `6000.6`) and the Entities 6.6
 package line; §3 and §4 below describe that line. Where an earlier README, ROADMAP or CHANGELOG line
@@ -43,7 +43,7 @@ Two things this file separates on purpose:
 ## 2. Feature matrix
 
 Test counts are `[Test]` / `[UnityTest]` / `[TestCase]` methods counted in the source (not a run
-result); the `movement.json` vector count is read from the `sgl-v0.12.0` tag. Client call sites are
+result); the `movement.json` vector count is read from the `sgl-v0.14.0` tag. Client call sites are
 read from `origin/develop` at `b9b9720`. All paths below `Assets/` are in the client.
 
 | Feature | Class | Where | Tests | Client |
@@ -57,7 +57,7 @@ read from `origin/develop` at `b9b9720`. All paths below `Assets/` are in the cl
 | `IViewAssetProvider` seam | implemented, integrated in client | `Runtime/Provisioning/IViewAssetProvider.cs` | every view test via a fake | client implements it (`Assets/Scripts/DI/Dots/LeasedViewAssetProvider.cs`, `PrimitiveViewAssetProvider.cs`) |
 | GameFoundation provider (`GameFoundationViewAssetProvider`, `RegisterGameFoundationViewProvisioning`) | implemented, **compile-checked only** | `Runtime.GameFoundation` | none — no test assembly references it | not used (client chose primitives and its own leased provider; see the remarks in `PrimitiveViewAssetProvider.cs`) |
 | Simulation components/systems (`TimeToLive`, `Health`, `MoveToward`, `MoveData`+bounce, `SpinSpeed`; `DotsSimulationBootstrap` install and uninstall) | implemented, integrated in client | `Runtime/Simulation` | PlayMode `SimulationSystemsTests` (8), `ParallelSchedulingBenchmark` (6); EditMode `DotsSimulationBootstrapTests` (5) | `DotsSimulationBootstrap.InstallSimulationSystems` in `EcsSessionInstallation.cs`; the benchmark scene (`Assets/Scripts/Benchmark/Dots`) uses the components |
-| `ISimulationModel` seam over `Shared.GameLogic` | implemented, integrated in client | `Runtime/Simulation/ISimulationModel.cs`, `Runtime.GameLogic` | `SimConstantsParityTests` (6), `SimulationSeamGoldenVectorTests` (1 + 34 `movement.json` vectors at `sgl-v0.12.0`) = 41 | `RegisterSimulationModel` in `DotsRegistration.cs` |
+| `ISimulationModel` seam over `Shared.GameLogic` | implemented, integrated in client | `Runtime/Simulation/ISimulationModel.cs`, `Runtime.GameLogic` | `SimConstantsParityTests` (6), `SimulationSeamGoldenVectorTests` (1 + 34 `movement.json` vectors at `sgl-v0.14.0`), `GoldenVectorPinTests` (3) = 44 | `RegisterSimulationModel` in `DotsRegistration.cs` |
 | `EntityArchetypePreset` + `ArchetypeFactory` | implemented | `Runtime/Configuration` | `ArchetypeFactoryTests` (15) | not used |
 | Module lifecycle (`DotsModules`, `DotsModuleScope`, `DotsModuleRecord`, `SystemOrderVerifier`) — see `MODULE-LIFECYCLE.md` | implemented, integrated in client | `Runtime/Modules` | `DotsModulesTests` (11), `SystemOrderVerifierTests` (7) | `DotsModules.UninstallScope(world, Session)` in `EcsSessionInstallation.cs`; `SystemOrderVerifier` has no client call site |
 | Managed state behind `UnityObjectRef` (`ManagedReferenceHolder`, `DotsManagedReferences`, internal `ManagedReferenceTrackingSystem`, the `*Reference` singletons) | implemented | `Runtime/Interop` | no dedicated fixture; exercised by every install/uninstall test | indirect: every bootstrap the client calls publishes its singleton through it |
@@ -178,21 +178,21 @@ and:
 | CI row (`checkName`) | Optional packages in the manifest | Must be present | Must be absent | Floors | Artifact |
 |---|---|---|---|---|---|
 | **no optional packages** | — (four Unity pins) | `Runtime`, `Editor` | `Netcode`, `.Prediction`, `GameLogic`, `Physics`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics, DI == 0 | `results-core-only` |
-| **netcode absent** | `com.rpgmmo.shared-gamelogic` `sgl-v0.12.0` | `GameLogic` | `Netcode`, `.Prediction`, `Physics`, `DI`, `GameFoundation` | + GameLogic ≥ 41; Netcode, Prediction, Physics, DI == 0 | `results-without-netcode` |
-| **netcode present** | `com.cuvara.netcode` **`v0.57.0`**, `sgl-v0.12.0`, OpenUPM scope (netcode's own UniTask/VContainer/NuGet) | `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | + Netcode ≥ 120, Prediction ≥ 37; Physics == 0. `DI` **observed only** (VContainer arrives through netcode; MessagePipe does not) | `results-with-netcode` |
+| **netcode absent** | `com.rpgmmo.shared-gamelogic` `sgl-v0.14.0` | `GameLogic` | `Netcode`, `.Prediction`, `Physics`, `DI`, `GameFoundation` | + GameLogic ≥ 44; Netcode, Prediction, Physics, DI == 0 | `results-without-netcode` |
+| **netcode present** | `com.cuvara.netcode` **`v0.57.0`**, `sgl-v0.14.0`, OpenUPM scope (netcode's own UniTask/VContainer/NuGet) | `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | + Netcode ≥ 120, Prediction ≥ 37; Physics == 0. `DI` **observed only** (VContainer arrives through netcode; MessagePipe does not) | `results-with-netcode` |
 | **physics present** | `com.unity.physics` **6.6.0** | `Physics`, `Tests.Physics` | `Netcode`, `.Prediction`, `GameLogic`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, **Physics ≥ 35**; others == 0 | `results-with-physics` |
-| **full stack** | netcode `v0.57.0`, `sgl-v0.12.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 41, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
+| **full stack** | netcode `v0.57.0`, `sgl-v0.14.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 44, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
 | **GameFoundation present** | `com.frostbun.unit.pooling` 1.1.2, `.resourcemanagement` 1.1.1, UniTask 2.5.11, VContainer 1.18.0 (OpenUPM `com.frostbun`) | `GameFoundation` | `Netcode`, `.Prediction`, `GameLogic`, `Physics` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics == 0. **No test assembly** — presence is the whole assertion | `results-with-gamefoundation` |
 
 The CI netcode pin (`v0.57.0`) equals the client project's manifest pin at client `4e802cf`; the CI
-SGL pin (`sgl-v0.12.0`) is 2 minors **behind** the client's `sgl-v0.14.0`. The pins are
+SGL pin (`sgl-v0.14.0`) equals the client's `sgl-v0.14.0`: there is no lag. The pins are
 part of the configuration under test; bump them with the client (see `RELEASE.md › Compatibility
-evidence`) and read the lag in `SUPPORT-POLICY.md`.
+evidence`) and read the CI pin table in `SUPPORT-POLICY.md`.
 
 **CI result status.** The last completed CI runs listed by `gh run list` (checked 2026-12-25) are
 green on `main` at `e4326b5`, which carries the pins `v0.52.0` / `sgl-v0.7.0`. The S14 topic
-branch moved the pins to `v0.56.0` / `sgl-v0.12.0`; the S16 follow-up moved netcode to `v0.57.0`
-(the pins in the table). No CI run on `v0.57.0` was listed at that time, so the table states the
+branch moved the pins to `v0.56.0` / `sgl-v0.12.0`; the S16 follow-up moved netcode to `v0.57.0`;
+S24 moved SGL to `sgl-v0.14.0` (the pins in the table). No CI run on `v0.57.0` was listed at that time, so the table states the
 configuration, not a green result.
 
 ### Test assemblies — mode, gate, what they prove
@@ -204,7 +204,7 @@ asserts.
 |---|---|---|---|---|---|
 | `Cuvara.DOTS.Tests.Editor` | EditMode | none | all six | 235 / ≥ 100 | modules/lifecycle, verifier, config validation + catalog versioning, camera, minimap, overlays, archetypes, provisioning and pool ownership, registry sweep, layout |
 | `Cuvara.DOTS.Tests.Runtime` | **PlayMode** | none | all six | 29 / ≥ 29 | view lifecycle and cascade through real systems, simulation systems, config spawn, scheduling benchmark (it `Assert.Ignore`s when Burst is off) |
-| `Cuvara.DOTS.Tests.GameLogic` | EditMode | `CUVARA_SHARED_GAMELOGIC` | netcode absent, netcode present, full stack | 41 / ≥ 41 (6 + 1 + 34 vectors) | `ISimulationModel` parity and golden vectors against `Shared.GameLogic` |
+| `Cuvara.DOTS.Tests.GameLogic` | EditMode | `CUVARA_SHARED_GAMELOGIC` | netcode absent, netcode present, full stack | 44 / ≥ 44 (6 + 1 + 34 vectors + 3 pin) | `ISimulationModel` parity, golden vectors and the `sgl-v0.14.0` pin guard against `Shared.GameLogic` |
 | `Cuvara.DOTS.Tests.Netcode` | EditMode | `CUVARA_NETCODE` | netcode present, full stack | 120 / ≥ 120 | adapter, drain, ingestion, interpolation, pose and events, lifecycle events, minimap marking |
 | `Cuvara.DOTS.Tests.Prediction` | EditMode | `CUVARA_NETCODE` + `CUVARA_SHARED_GAMELOGIC` | netcode present, full stack | 37 / ≥ 37 | prediction driver, ownership, clock steering and group layout |
 | `Cuvara.DOTS.Tests.Physics` | EditMode (Unity.Physics stepped manually in a test `World`) | `CUVARA_DOTS_PHYSICS` | physics present | 41 / ≥ 35 | contact tracker, collider library, body factory, one-integrator rule, events through the real pipeline |
