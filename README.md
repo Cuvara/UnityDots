@@ -5,7 +5,7 @@ view provisioning, simulation scaffolding, and an adapter that presents `com.cuv
 replicated entities as ECS entities with interpolation, prediction and lifecycle events. Built on
 Unity Entities, Burst, Collections and Mathematics.
 
-**Status: 0.35.0, plumbing complete, gameplay content absent.** The view layer, provisioning,
+**Status: 0.35.1, plumbing complete, gameplay content absent.** The view layer, provisioning,
 simulation seam, netcode adapter and prediction driver are implemented, tested in CI and wired into
 the client. Several 0.26–0.27 additions are *not* finished features: minimap, physics collision
 events and 2D sorting are data contracts with no producer; camera follow and the physics movement
@@ -233,7 +233,7 @@ Add the OpenUPM scoped registry and the dependency to `Packages/manifest.json`:
       "scopes": [ "com.cuvara" ]
     }
   ],
-  "dependencies": { "com.cuvara.dots": "0.35.0" }
+  "dependencies": { "com.cuvara.dots": "0.35.1" }
 }
 ```
 
@@ -248,14 +248,14 @@ The OpenUPM route works only once the package is listed on OpenUPM. The submissi
 ### Git URL (fallback)
 
 ```json
-"com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.0"
+"com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.1"
 ```
 
 Or **Window › Package Manager › + › Add package from git URL**:
-`https://github.com/Cuvara/UnityDots.git#v0.35.0`.
+`https://github.com/Cuvara/UnityDots.git#v0.35.1`.
 
 Optional packages are resolved by *your* manifest, not by this package's `package.json`:
-`com.cuvara.netcode` (`https://github.com/Cuvara/Netcode.git#v0.56.0`),
+`com.cuvara.netcode` (`https://github.com/Cuvara/Netcode.git#v0.57.0`),
 `com.rpgmmo.shared-gamelogic` (`https://github.com/Cuvara/rpg-mmo-server.git?path=/backend/gameserver-dotnet/Shared.GameLogic#sgl-v0.12.0`),
 VContainer, MessagePipe, UniT, `com.unity.physics`.
 
@@ -270,7 +270,7 @@ assemblies unless the project asks for them**. Nothing warns you: the tests are 
 
 ```json
 {
-  "dependencies": { "com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.0" },
+  "dependencies": { "com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.1" },
   "testables": [ "com.cuvara.dots" ]
 }
 ```
@@ -288,7 +288,7 @@ each asserting a **test-count floor per assembly** (a green run over zero tests 
 |---|---|---|
 | no optional packages | — | all three must be absent |
 | netcode absent | `sgl-v0.12.0` | GameLogic ≥ 41; Netcode/Prediction absent |
-| netcode present | `com.cuvara.netcode#v0.56.0`, `sgl-v0.12.0`, OpenUPM scope | Netcode ≥ 120, Prediction ≥ 37, GameLogic ≥ 41 |
+| netcode present | `com.cuvara.netcode#v0.57.0`, `sgl-v0.12.0`, OpenUPM scope | Netcode ≥ 120, Prediction ≥ 37, GameLogic ≥ 41 |
 
 Not covered by any row: `Cuvara.DOTS.DI`, `Cuvara.DOTS.GameFoundation`, `Cuvara.DOTS.Physics`,
 `Cuvara.DOTS.Editor`, Android/IL2CPP, WebGL. There are **no measured performance figures** in this
