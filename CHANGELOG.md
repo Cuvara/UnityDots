@@ -12,6 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `GoldenVectorPinTests` guard the `sgl-v0.14.0` version floor and the `sgl-v0.13.0` vector files
   `command_opcodes.json` and `custom_fields.json`.
 
+### Fixed
+
+- `GoldenVectorPinTests.GoldenVectors_ShipTheSgl013Files` no longer parses the fixtures with
+  `JsonUtility`, which threw "Number too big to be stored in double" on the intentional `1e999`
+  overflow cases in `custom_fields.json` at `sgl-v0.14.0`. It now checks file presence, a non-empty
+  object body and the expected top-level keys at text level; full-parser replay stays with
+  `com.cuvara.netcode`.
+
 ### Changed
 
 - CI `com.rpgmmo.shared-gamelogic` pin moves from `sgl-v0.12.0` to `sgl-v0.14.0` in all three rows
