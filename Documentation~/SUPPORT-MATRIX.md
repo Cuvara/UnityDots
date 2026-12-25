@@ -1,18 +1,20 @@
 # Support matrix
 
-What is in `com.cuvara.dots` **as of the source at the topic head `feat/packages/s14-packages-mvp`
-(0.35.0 plus the S14 changes)**, classified by how far each feature actually goes. The S14 changes
-touch only `.github/workflows/ci.yml`, `Samples~/StressBenchmark`, `README.md`, `CHANGELOG.md` and `Documentation~/`;
-`Runtime*/`, `Editor/` and `Tests/` are byte-identical to the `v0.35.1` tag. Last refreshed
-2026-12-25.
+What is in `com.cuvara.dots` **as of the source at `origin/main` `c102e7f` (release 0.35.1, tag
+`v0.35.1` = `1f87b69`, plus CI-pin and docs changes after the tag)**, classified by how far each
+feature actually goes. Between the tag and `c102e7f` only `.github/workflows/ci.yml`, `CHANGELOG.md`,
+`README.md`, `Documentation~/OPENUPM.md`, `Documentation~/SUPPORT-MATRIX.md` and
+`Documentation~/SUPPORT-POLICY.md` changed, so `Runtime*/`, `Editor/`, `Tests/` and `Samples~/` are
+byte-identical to the `v0.35.1` tag. Last refreshed 2026-12-25.
 
 Written from the tree and cross-checked against:
 
-- the consuming client, `IndieRPGMMOAdventure` at `origin/develop` (`b9b9720`), on Unity
-  **6000.6.7f1**, whose manifest pins `https://github.com/Cuvara/UnityDots.git#v0.35.0` (with
-  `com.cuvara.netcode` `#v0.54.0`, `com.cuvara.uitoolkit` `#v0.12.0` and `sgl-v0.14.0` in that same manifest);
+- the consuming client, `IndieRPGMMOAdventure` at `origin/develop` (`4e802cf`), on Unity
+  **6000.6.7f1**, whose manifest pins `https://github.com/Cuvara/UnityDots.git#v0.35.1` (with
+  `com.cuvara.netcode` `#v0.57.0`, `com.cuvara.uitoolkit` `#v0.12.0` and `sgl-v0.14.0` in that same manifest).
+  The per-row client integration claims in section 2 were read at client `b9b9720` and not re-read at `4e802cf`;
 - the CI workflow `.github/workflows/ci.yml`, whose rows pin `com.cuvara.netcode` **`v0.57.0`** and
-  `com.rpgmmo.shared-gamelogic` **`sgl-v0.12.0`**. The netcode pin is ahead of the client's; the SGL
+  `com.rpgmmo.shared-gamelogic` **`sgl-v0.12.0`**. The netcode pin now equals the client's; the SGL
   pin is **behind** the client's `sgl-v0.14.0`; see `SUPPORT-POLICY.md` for the lag.
 
 The package targets Unity **6000.6.7f1** (`package.json` `unity` `6000.6`) and the Entities 6.6
@@ -182,7 +184,7 @@ and:
 | **full stack** | netcode `v0.57.0`, `sgl-v0.12.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 41, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
 | **GameFoundation present** | `com.frostbun.unit.pooling` 1.1.2, `.resourcemanagement` 1.1.1, UniTask 2.5.11, VContainer 1.18.0 (OpenUPM `com.frostbun`) | `GameFoundation` | `Netcode`, `.Prediction`, `GameLogic`, `Physics` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics == 0. **No test assembly** — presence is the whole assertion | `results-with-gamefoundation` |
 
-The CI netcode pin (`v0.57.0`) is 3 minors ahead of the client project's manifest (`v0.54.0`); the CI
+The CI netcode pin (`v0.57.0`) equals the client project's manifest pin at client `4e802cf`; the CI
 SGL pin (`sgl-v0.12.0`) is 2 minors **behind** the client's `sgl-v0.14.0`. The pins are
 part of the configuration under test; bump them with the client (see `RELEASE.md › Compatibility
 evidence`) and read the lag in `SUPPORT-POLICY.md`.
