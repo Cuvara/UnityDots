@@ -7,15 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `GoldenVectorPinTests` guard the `sgl-v0.14.0` version floor and the `sgl-v0.13.0` vector files
+  `command_opcodes.json` and `custom_fields.json`.
+
+### Fixed
+
+- `GoldenVectorPinTests.GoldenVectors_ShipTheSgl013Files` no longer parses the fixtures with
+  `JsonUtility`, which threw "Number too big to be stored in double" on the intentional `1e999`
+  overflow cases in `custom_fields.json` at `sgl-v0.14.0`. It now checks file presence, a non-empty
+  object body and the expected top-level keys at text level; full-parser replay stays with
+  `com.cuvara.netcode`.
+
 ### Changed
 
+- CI `com.rpgmmo.shared-gamelogic` pin moves from `sgl-v0.12.0` to `sgl-v0.14.0` in all three rows
+  (netcode absent, netcode present, full stack); it now equals the client pin. Netcode stays at
+  `v0.57.0`. The golden-vector seam replays the 34 `movement.json` vectors at `sgl-v0.14.0`
+  (unchanged since `sgl-v0.12.0`).
+- CI `Cuvara.DOTS.Tests.GameLogic` test floor rises from 41 to 44 (the three new pin tests).
 - CI pins `com.cuvara.netcode` at `v0.57.0` (was `v0.56.0`) in the netcode-present and full-stack
-  rows; `sgl-v0.12.0` stays, because Netcode `v0.57.0` names `sgl-v0.12.0` in its
-  `x-manualDependencies`.
+  rows. The SGL pin moves separately (see the SGL bullet above).
 - README install references (Git URL, manifest snippets, testables snippet, status line) and
   `Documentation~/OPENUPM.md` release references move from `v0.35.0` to `v0.35.1`. The README
   tested-configurations table, `SUPPORT-MATRIX.md` and `SUPPORT-POLICY.md` state the new CI netcode
-  pin. `Runtime*/`, `Editor/` and `Tests/` are unchanged and byte-identical to `v0.35.1`.
+  pin. `Runtime*/`, `Editor/` and `Samples~/` are unchanged and byte-identical to `v0.35.1`
+  (`Tests/` gains `GoldenVectorPinTests` in this release).
+- Docs sync to the `sgl-v0.14.0` CI pin: `README.md` (GameLogic floor 44, SGL pin), `SUPPORT-MATRIX.md`
+  (SGL pin equals the client pin, seam row and CI rows at 44) and `SUPPORT-POLICY.md` (CI pin
+  `sgl-v0.14.0`, engine contract `0.4` read from the tag, no longer behind the client).
 
 ## [0.35.1] - 2026-12-25
 
