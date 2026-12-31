@@ -44,7 +44,9 @@ counter wraps at 2³² and resets on respawn. All three are the package's job:
   new entity's first swing against the previous entity's counter and decide it was not new.
 
 Hand a view script the raw number and it gets one of those wrong. That is why
-`IEntityAnimationReceiver` takes a `bool` and not a `uint`.
+`Cuvara.Netcode.Presentation.Animation.IEntityAnimationReceiver` takes a `bool` and not a
+`uint`. It comes from `Cuvara.Netcode.Runtime` in `com.cuvara.netcode` 0.58.0 or newer;
+`SwingFlash` imports that namespace while ECS retains the per-entity retrigger memory.
 
 ## Running it
 

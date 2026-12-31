@@ -28,7 +28,7 @@ Two rules constrain everything below.
   Anything needing more lives in a separate assembly gated by `versionDefines` +
   `defineConstraints`, and is absent rather than broken when its dependency is. Verified by CI's
   *no optional packages* row and by `Samples~/HybridViews`.
-- **Dependency direction.** `com.cuvara.dots` may depend on `com.cuvara.netcode` (≥ 0.40.0). The
+- **Dependency direction.** `com.cuvara.dots` may depend on `com.cuvara.netcode` (≥ 0.58.0). The
   reverse is forbidden, in every release. Netcode's `IEntityView` stays three methods; the adapter
   adds its own entry points (`SetStateAtTick`, `Lifecycle`) beside it rather than widening it.
 

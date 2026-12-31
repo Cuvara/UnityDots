@@ -21,7 +21,7 @@ Two of the four scenes are gated on optional packages and are simply inert witho
 | Scene | Assembly | Requires |
 |---|---|---|
 | `PoolAndChunks`, `ModulesAndConfig` | `Cuvara.DOTS.Samples.PhaseBShowcase` | nothing beyond the package |
-| `LifecycleEventsAndMinimap` | `…PhaseBShowcase.Netcode` | `com.cuvara.netcode` ≥ 0.31.0 (`CUVARA_NETCODE`) |
+| `LifecycleEventsAndMinimap` | `…PhaseBShowcase.Netcode` | `com.cuvara.netcode` ≥ 0.58.0 (`CUVARA_NETCODE`) |
 | `PhysicsEvents` | `…PhaseBShowcase.Physics` | `com.unity.physics` ≥ 1.0.0 (`CUVARA_DOTS_PHYSICS`) |
 
 The gating mirrors `Cuvara.DOTS.Physics` and `Cuvara.DOTS.Netcode` exactly: a `versionDefine` on the
