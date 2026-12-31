@@ -207,6 +207,23 @@ Controls how server `(x, y)` maps to Unity world coordinates:
 
 Per-art height offset belongs in `ViewConfig.PositionOffset`, not in the mapping.
 
+The server's `z` (height of the feet) maps along `SnapshotSpaceMapping.Up`: `+Y` for `XZPlane`, `-Z`
+for `XYPlane`. `ToWorld(x, y, z)` applies it; `ToWorld(x, y)` stays at height 0. The constructor
+without `up` derives it as `cross(forward, right)`; pass `up` explicitly for another basis, or
+`float3.zero` to drop the height.
+
+## Adapter parity and height
+
+`DotsEntityView` implements `IEntityStateView`, so `WorldViewBinder` hands it the server height and
+the mirror's `LocalTransform` carries it. Netcode's GameObject adapter and this adapter must show the
+same state for the same snapshots. `AdapterParityTests` (`Cuvara.DOTS.Tests.Netcode`) guard that: one
+synthetic snapshot stream goes through both adapters, and per-entity position (x, y, z), hp, action
+and events must match frame by frame. Fault-injection tests corrupt one field in one adapter and
+assert the diff names that field, so a field wired in one adapter only turns the suite red. Before
+the height fix, the parity test failed on `ServerZ` (`GameObject=1.5 DOTS=0`). The adapters agree on
+position up to the per-archetype pivot lift, which is `ViewConfig.PositionOffset` here. `SnapshotHeightTests`
+cover the mapping and the view's height path.
+
 ## Lifecycle events
 
 Each replicated id publishes `NetworkEntitySpawned` when its mirror entity is created and exactly
