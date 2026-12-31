@@ -86,8 +86,21 @@ namespace Cuvara.DOTS.Netcode
     /// only safe between frames. Rebuilding the catalog while a socket thread is enqueueing breaks
     /// that; the consumer owns the sequencing.
     /// </para>
+    /// <para>
+    /// <b>Height: two SetState overloads, one state per update.</b> This view implements
+    /// <c>IEntityStateView</c>, so <c>WorldViewBinder</c> calls <c>IEntityView.SetState</c> and then
+    /// <c>IEntityStateView.SetState</c> with the same values plus the server's height. The call with
+    /// the height owns the state. Once it has been called, the planar call enqueues nothing, so each
+    /// update reaches the drain as one state command and is never flattened to z = 0 between the two
+    /// calls. A caller that uses only <c>IEntityView</c> never makes the call with the height, so its
+    /// planar calls keep placing the mirror at height 0, as before height existed. This is the rule
+    /// netcode's own <c>GameObjectEntityView</c> follows. Two consequences: the binder's FIRST update
+    /// still enqueues two states (the planar one arrives before this view knows a binder drives it;
+    /// the second wins inside the same drain, so nothing is drawn flat), and a caller that has made
+    /// one call with a height cannot later drive this view with planar calls alone.
+    /// </para>
     /// </remarks>
-    public sealed class DotsEntityView : IEntityView, IEntityPoseView
+    public sealed class DotsEntityView : IEntityView, IEntityStateView, IEntityPoseView
     {
         private readonly ConcurrentQueue<NetworkViewCommand> _commands = new ConcurrentQueue<NetworkViewCommand>();
 
@@ -121,6 +134,14 @@ namespace Cuvara.DOTS.Netcode
         private bool _backlogWarned;
 
         /// <summary>
+        /// True once <c>IEntityStateView.SetState</c> has been called. From then on the planar
+        /// <c>IEntityView.SetState</c> leaves the state to the call with the height; see the class
+        /// remarks. Read and written on the producer thread only. Not reset by
+        /// <see cref="BeginGeneration"/>: the caller that drove this view with heights still does.
+        /// </summary>
+        private bool _receivesHeight;
+
+        /// <summary>
         /// Catalog version the cached indices were resolved against. A rebuild bumps the catalog's
         /// version and the cache is dropped on the next resolve, so a stale index is never used to
         /// read a key out of the new table.
@@ -143,7 +164,7 @@ namespace Cuvara.DOTS.Netcode
         /// <see cref="TypeArchetypeResolver"/> for the built-in implementation.
         /// </param>
         /// <param name="mapping">
-        /// Where the server's 2D plane lives in the client's world. Defaults to
+        /// Where the server's plane, and its height axis, live in the client's world. Defaults to
         /// <see cref="SnapshotSpaceMapping.XZPlane"/> when left at <c>default</c>, because a
         /// zero mapping collapses the world onto the origin and reads as a networking fault.
         /// </param>
@@ -163,6 +184,7 @@ namespace Cuvara.DOTS.Netcode
         /// Pending-command count at which one warning per generation is logged. Diagnostics only —
         /// the queue is not bounded and nothing is dropped; see <see cref="NetworkIngestionMetrics"/>
         /// for why bounding waits on measurements. Non-positive disables the warning.
+        /// </param>
         /// <param name="minimap">
         /// Which replicated kinds appear on the minimap and as what category; the drain puts a
         /// <c>MinimapMarker</c> on each mirror it says yes to. Null keeps every mirror off the map.
@@ -293,9 +315,40 @@ namespace Cuvara.DOTS.Netcode
             });
         }
 
+        /// <summary>
+        /// Latest state for an already-spawned id, on the plane (height 0). Ignored once this view
+        /// has received <see cref="SetState(string, float, float, float, int, int)"/>, which carries
+        /// the same state with the height; see the class remarks.
+        /// </summary>
         public void SetState(string id, float x, float y, int hp, int maxHp)
         {
-            SetStateAtTick(id, x, y, hp, maxHp, tick: 0L, receiveTimeSeconds: 0.0);
+            EnsureProducerThread();
+            if (_receivesHeight) return;
+
+            EnqueueState(id, x, y, 0f, hp, maxHp, tick: 0L, receiveTimeSeconds: 0.0);
+        }
+
+        /// <summary>
+        /// Latest state for an already-spawned id, with the height of its feet. The
+        /// <c>IEntityStateView</c> call <c>WorldViewBinder</c> makes right after
+        /// <see cref="SetState(string, float, float, int, int)"/>; from the first such call on, it
+        /// is the only one of the two that enqueues a state.
+        /// </summary>
+        /// <param name="id">The replicated id, already spawned.</param>
+        /// <param name="x">Server-space x, verbatim off the wire.</param>
+        /// <param name="y">Server-space y, verbatim off the wire.</param>
+        /// <param name="z">
+        /// Server-space height of the feet. The drain places it along
+        /// <see cref="SnapshotSpaceMapping.Up"/>.
+        /// </param>
+        /// <param name="hp">Current hp.</param>
+        /// <param name="maxHp">Maximum hp.</param>
+        public void SetState(string id, float x, float y, float z, int hp, int maxHp)
+        {
+            EnsureProducerThread();
+            _receivesHeight = true;
+
+            EnqueueState(id, x, y, z, hp, maxHp, tick: 0L, receiveTimeSeconds: 0.0);
         }
 
         /// <summary>
@@ -309,8 +362,9 @@ namespace Cuvara.DOTS.Netcode
         /// <param name="hp">Current hp. Never interpolated — a half-applied hit is not a state.</param>
         /// <param name="maxHp">Maximum hp.</param>
         /// <param name="tick">
-        /// The server tick this state was true on, strictly increasing per id. Non-positive falls
-        /// back to <see cref="SetState"/>'s behaviour exactly.
+        /// The server tick this state was true on, strictly increasing per id. Non-positive makes
+        /// it an untimed state, written straight to the transform as
+        /// <see cref="SetState(string, float, float, int, int)"/> writes one.
         /// </param>
         /// <param name="receiveTimeSeconds">
         /// Seconds on the caller's own monotonic clock when this state was received. Only the
@@ -328,7 +382,7 @@ namespace Cuvara.DOTS.Netcode
         /// <para>
         /// <b>Choosing between the two methods chooses which layer smooths the motion, and choosing
         /// both would smooth it twice.</b> <c>WorldViewBinder.Tick</c> evaluates its own
-        /// interpolation and hands the result to <see cref="SetState"/>, so a view driven by the
+        /// interpolation and hands the result to <c>SetState</c>, so a view driven by the
         /// binder is already receiving a rendered position: buffering those and interpolating again
         /// would stack a second render delay on top of the first and make remote entities lag by
         /// twice <c>InterpolationConfig.TargetDelay</c>, smoothly and without any error to notice.
@@ -343,10 +397,42 @@ namespace Cuvara.DOTS.Netcode
         /// through this from the snapshot handler that already knows the tick. A consumer that does
         /// not care keeps calling nothing and gets 0.23.1's behaviour unchanged.
         /// </para>
+        /// <para>
+        /// Planar: the sample is buffered at height 0. Use the overload that takes <c>z</c> to
+        /// interpolate a height as well.
+        /// </para>
         /// </remarks>
         public void SetStateAtTick(string id, float x, float y, int hp, int maxHp, long tick, double receiveTimeSeconds)
         {
             EnsureProducerThread();
+            EnqueueState(id, x, y, 0f, hp, maxHp, tick, receiveTimeSeconds);
+        }
+
+        /// <summary>
+        /// As <see cref="SetStateAtTick(string, float, float, int, int, long, double)"/>, with the
+        /// height of the entity's feet. The height is buffered with the sample, interpolated with
+        /// x and y by <see cref="RemoteInterpolationSystem"/>, and placed along
+        /// <see cref="SnapshotSpaceMapping.Up"/>. A non-positive tick writes it straight to the
+        /// transform, as for x and y.
+        /// </summary>
+        /// <remarks>
+        /// Independent of the binder's two <c>SetState</c> calls: this method neither sets nor
+        /// reads the rule that silences the planar <c>SetState</c>.
+        /// </remarks>
+        public void SetStateAtTick(
+            string id, float x, float y, float z, int hp, int maxHp, long tick, double receiveTimeSeconds)
+        {
+            EnsureProducerThread();
+            EnqueueState(id, x, y, z, hp, maxHp, tick, receiveTimeSeconds);
+        }
+
+        /// <summary>
+        /// The one state enqueue every <c>SetState</c> and <c>SetStateAtTick</c> reaches. The caller
+        /// has already checked the producer thread.
+        /// </summary>
+        private void EnqueueState(
+            string id, float x, float y, float z, int hp, int maxHp, long tick, double receiveTimeSeconds)
+        {
             if (string.IsNullOrEmpty(id)) return;
 
             // A state for an id that was never spawned is dropped rather than spawning one. Spawn
@@ -364,6 +450,7 @@ namespace Cuvara.DOTS.Netcode
                 Id = wireId,
                 X = x,
                 Y = y,
+                Z = z,
                 Hp = hp,
                 MaxHp = maxHp,
                 Tick = tick > 0L ? tick : 0L,

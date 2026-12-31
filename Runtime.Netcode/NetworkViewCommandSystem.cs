@@ -481,7 +481,9 @@ namespace Cuvara.DOTS.Netcode
                 return;
             }
 
-            var position = mapping.ToWorld(command.X, command.Y);
+            // With the height along the mapping's up axis. A planar state carries Z = 0, so this is
+            // the plane position it always was.
+            var position = mapping.ToWorld(command.X, command.Y, command.Z);
 
             // Always. This is what the server said, and it is the value a predictor rewinds to —
             // separate from what the client is currently showing, exactly as NetworkEntityState is
@@ -630,6 +632,7 @@ namespace Cuvara.DOTS.Netcode
                     // it: SnapshotSpaceMapping is applied once, after evaluation, in the job.
                     X = command.X,
                     Y = command.Y,
+                    Z = command.Z,
                 },
             });
 

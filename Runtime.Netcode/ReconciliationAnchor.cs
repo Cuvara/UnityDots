@@ -70,12 +70,16 @@ namespace Cuvara.DOTS.Netcode
         /// <summary>
         /// The server's position, already through <see cref="SnapshotSpaceMapping"/> — so it is in
         /// the same space as <c>LocalTransform.Position</c> and needs no further conversion.
+        /// Includes the server's height along <see cref="SnapshotSpaceMapping.Up"/> when the state
+        /// carried one (<c>IEntityStateView.SetState</c>); a planar state places it at height 0.
         /// </summary>
         public float3 Position;
 
         /// <summary>
         /// The server's own <c>(x, y)</c>, exactly as <c>IEntityView.SetState</c> delivered it —
-        /// no mapping, no round trip, no arithmetic of any kind.
+        /// no mapping, no round trip, no arithmetic of any kind. Planar even when the state
+        /// carried a height, because <c>LocalMovePredictor.Reconcile</c> takes a server-space
+        /// <c>Vec2</c>; the height reaches only <see cref="Position"/>.
         /// </summary>
         /// <remarks>
         /// This is the field a predictor reconciles against, because the shared simulation it
