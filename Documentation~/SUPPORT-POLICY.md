@@ -67,7 +67,7 @@ interface's new namespace in `Cuvara.Netcode.Runtime`.
 
 | Package CI | Pins | Current row | Lag | Source |
 |------------|------|-------------|-----|--------|
-| UnityDots | netcode `v0.58.0` | `v0.53.0` | CI is 5 minors ahead of the Current row | Unreleased `.github/workflows/ci.yml` (`com.cuvara.netcode` entries) |
+| UnityDots | netcode `v0.58.0` | `v0.53.0` | CI is 5 minors ahead of the Current row | 0.36.0 `.github/workflows/ci.yml` (`com.cuvara.netcode` entries) |
 | UnityDots | `sgl-v0.14.0` | `sgl-v0.10.0` | CI is 4 minors ahead of the Current row; the contract file `tools/sgl-template/engine-contract-version` at `sgl-v0.14.0` reads `0.4`, ahead of the Current row's `0.2` | UnityDots `ed33bfa` `.github/workflows/ci.yml` (`com.rpgmmo.shared-gamelogic` entries) |
 
 The client `develop` manifest (IndieRPGMMOAdventure `4e802cf`, read 2026-12-25) pins
