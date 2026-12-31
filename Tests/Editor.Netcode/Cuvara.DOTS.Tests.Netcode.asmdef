@@ -8,6 +8,7 @@
         "Cuvara.DOTS.Netcode",
         "Shared.GameLogic",
         "Cuvara.Netcode.Runtime",
+        "Cuvara.Netcode.GameObjects",
         "Unity.Entities",
         "Unity.Burst",
         "Unity.Collections",
