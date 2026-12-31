@@ -52,13 +52,14 @@ still wins.
 | Package | `package.json` `"unity"` | Source |
 |---------|--------------------------|--------|
 | com.cuvara.dots `0.35.1` | `6000.6` | UnityDots `1f87b69` (tag `v0.35.1`) `package.json` |
+| com.cuvara.dots `0.36.0` | `6000.6` | UnityDots `package.json` (tag `v0.36.0` pending, READY_TO_TAG) |
 
 **Unity floor is 6000.6** for the three client packages. SGL declares a lower floor
 (`6000.3`) because it is pure C# with no Unity dependency.
 
 ## CI pins
 
-The Unreleased adapter and prediction assemblies require `com.cuvara.netcode` **≥ 0.58.0**.
+The 0.36.0 adapter and prediction assemblies require `com.cuvara.netcode` **≥ 0.58.0**.
 Below that floor, both compile out; the optional DI netcode integration and netcode test/sample
 gates use the same floor. This source migration does not revise the historical compatibility
 rows above. See [CHANGELOG migration notes](../CHANGELOG.md#migration) for the animation

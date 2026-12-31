@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-31
+
+Minor bump for a breaking API move in 0.x: `IEntityAnimationReceiver` now comes from Netcode.
+
+Compatibility: requires `com.cuvara.netcode` >= 0.58.0 for the netcode assemblies
+(`Cuvara.DOTS.Netcode`, `Cuvara.DOTS.Netcode.Prediction`); the core has no netcode dependency.
+Unity 6000.6 floor and all other package pins are unchanged from 0.35.1.
+
 ### Added
 
 - `GoldenVectorPinTests` guard the `sgl-v0.14.0` version floor and the `sgl-v0.13.0` vector files
@@ -42,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   client copies belongs to the later client task in
   [Netcode ADR 0001](https://github.com/Cuvara/Netcode/blob/v0.58.0/Documentation~/decisions/0001-presentation-contract.md).
 - README install references (Git URL, manifest snippets, testables snippet, status line) and
-  `Documentation~/OPENUPM.md` release references move from `v0.35.0` to `v0.35.1`. The README
+  `Documentation~/OPENUPM.md` release references move from `v0.35.1` to `v0.36.0`. The README
   tested-configurations table, `SUPPORT-MATRIX.md` and `SUPPORT-POLICY.md` state the new CI netcode
   pin. `Tests/` also gains `GoldenVectorPinTests` in this release.
 - Docs sync to the `sgl-v0.14.0` CI pin: `README.md` (GameLogic floor 44, SGL pin), `SUPPORT-MATRIX.md`

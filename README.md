@@ -5,7 +5,7 @@ view provisioning, simulation scaffolding, and an adapter that presents `com.cuv
 replicated entities as ECS entities with interpolation, prediction and lifecycle events. Built on
 Unity Entities, Burst, Collections and Mathematics.
 
-**Status: 0.35.1, plumbing complete, gameplay content absent.** The view layer, provisioning,
+**Status: 0.36.0 (tag pending, READY_TO_TAG), plumbing complete, gameplay content absent.** The view layer, provisioning,
 simulation seam, netcode adapter and prediction driver are implemented, tested in CI and wired into
 the client. Several 0.26–0.27 additions are *not* finished features: minimap, physics collision
 events and 2D sorting are data contracts with no producer; camera follow and the physics movement
@@ -238,7 +238,7 @@ Add the OpenUPM scoped registry and the dependency to `Packages/manifest.json`:
       "scopes": [ "com.cuvara" ]
     }
   ],
-  "dependencies": { "com.cuvara.dots": "0.35.1" }
+  "dependencies": { "com.cuvara.dots": "0.36.0" }
 }
 ```
 
@@ -253,11 +253,11 @@ The OpenUPM route works only once the package is listed on OpenUPM. The submissi
 ### Git URL (fallback)
 
 ```json
-"com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.1"
+"com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.36.0"
 ```
 
 Or **Window › Package Manager › + › Add package from git URL**:
-`https://github.com/Cuvara/UnityDots.git#v0.35.1`.
+`https://github.com/Cuvara/UnityDots.git#v0.36.0`.
 
 Optional packages are resolved by *your* manifest, not by this package's `package.json`:
 `com.cuvara.netcode` (`https://github.com/Cuvara/Netcode.git#v0.58.0`),
@@ -275,7 +275,7 @@ assemblies unless the project asks for them**. Nothing warns you: the tests are 
 
 ```json
 {
-  "dependencies": { "com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.35.1" },
+  "dependencies": { "com.cuvara.dots": "https://github.com/Cuvara/UnityDots.git#v0.36.0" },
   "testables": [ "com.cuvara.dots" ]
 }
 ```

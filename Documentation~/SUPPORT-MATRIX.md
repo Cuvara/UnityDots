@@ -1,7 +1,7 @@
 # Support matrix
 
-What is in `com.cuvara.dots` **as of the Unreleased source after release 0.35.1
-(tag `v0.35.1` = `1f87b69`)**, classified by how far each feature actually goes.
+What is in `com.cuvara.dots` **as of release 0.36.0 (tag `v0.36.0` pending, READY_TO_TAG;
+last tagged release 0.35.1 = tag `v0.35.1` = `1f87b69`)**, classified by how far each feature actually goes.
 The G9 migration consumes Netcode's shared animation contract and raises the netcode
 asmdef gates and CI pin to 0.58.0. Runtime, tests and samples have changed since that tag;
 the client integration observations below retain their recorded revisions.
