@@ -48,8 +48,9 @@ namespace Cuvara.DOTS.Tests.Netcode
     /// deterministic <see cref="IViewClock"/>. The GameObject side is
     /// <see cref="NetworkEntityViews"/> over a <see cref="GameObjectViewPool"/>, a
     /// <see cref="NetworkEntityRegistry"/> and a <see cref="GameObjectTransformSink"/>, with game
-    /// events through <see cref="GameEventRouter"/> and animation through
-    /// <see cref="NetworkAnimatorBridge"/>. The DOTS side is <see cref="DotsEntityView"/> and
+    /// events through <see cref="GameEventRouter"/> and animation through the
+    /// <see cref="ActionRetriggerTracker"/> that <see cref="NetworkAnimatorBridge"/> wraps (the
+    /// bridge needs <c>OnEnable</c>, which Edit Mode does not run). The DOTS side is <see cref="DotsEntityView"/> and
     /// <see cref="DotsNetcodeBootstrap"/>, with events from the <see cref="NetworkGameEvent"/>
     /// buffer and animation through <c>EntityPoseViewSystem</c> calling the
     /// <see cref="IEntityAnimationReceiver"/> on the entity's view. Two binders and two worlds
@@ -1038,7 +1039,6 @@ namespace Cuvara.DOTS.Tests.Netcode
             var go = new GameObject(name);
             go.SetActive(false);
             go.AddComponent<GoEntity>();
-            go.AddComponent<NetworkAnimatorBridge>();
             _prefabs.Add(go);
             return go;
         }
@@ -1087,11 +1087,25 @@ namespace Cuvara.DOTS.Tests.Netcode
                         gameEvent.AbilityId,
                         gameEvent.Flags));
 
-                if (instance.TryGetComponent(out NetworkAnimatorBridge bridge))
+                // Animation: the engine-free tracker, driven exactly as NetworkAnimatorBridge drives
+                // it at Netcode v0.58.0 (Reset on Spawned and Despawned, Observe on PoseChanged, one
+                // report per true Observe), one tracker per pooled view as the bridge keeps one per
+                // component. The bridge itself is not on the prefab: it binds to its entity in
+                // OnEnable, which Unity does not run in Edit Mode for a component without
+                // [ExecuteAlways], and its Bind() is internal to Cuvara.Netcode.GameObjects, so in
+                // an EditMode test it would never subscribe and never report. The tracker holds the
+                // whole once-per-occurrence rule, so this records the same (action, retriggered)
+                // stream the bridge would hand its Animator.
+                var tracker = new ActionRetriggerTracker();
+                entity.Spawned += e => tracker.Reset();
+                entity.Despawned += e => tracker.Reset();
+                entity.PoseChanged += e =>
                 {
-                    bridge.ActionReported += (action, retriggered) =>
-                        _owner.HistoryOf(entity.Id).Calls.Add(new ParityAction(action, retriggered));
-                }
+                    if (tracker.Observe(e.Action, e.ActionSeq, out var retriggered))
+                    {
+                        _owner.HistoryOf(e.Id).Calls.Add(new ParityAction(e.Action, retriggered));
+                    }
+                };
             }
 
             public void OnReleased(ViewPrefabKey key, GameObject instance)
