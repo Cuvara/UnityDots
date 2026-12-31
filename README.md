@@ -18,8 +18,8 @@ sample-only / data-contract-only / planned, and records what CI actually tests.
 | Path | Assembly | Gate | Purpose | Status |
 |---|---|---|---|---|
 | `Runtime/` | `Cuvara.DOTS.Runtime` | none | View link + registry + systems, view config as data, provisioning seam and `PooledViewAssetProvider`, simulation systems, group tree, module records, messaging seam, overlay feed + consumer helpers, minimap module, camera follow | core; see matrix per feature |
-| `Runtime.Netcode/` | `Cuvara.DOTS.Netcode` | `CUVARA_NETCODE` — `com.cuvara.netcode` **≥ 0.40.0** | `IEntityView` **and `IEntityPoseView`** over ECS, remote interpolation, network lifecycle events, `EntityPose`, the `NetworkGameEvent` buffer, and the `IEntityAnimationReceiver` seam | implemented, in client |
-| `Runtime.Netcode.Prediction/` | `Cuvara.DOTS.Netcode.Prediction` | `CUVARA_NETCODE` (`com.cuvara.netcode` **≥ 0.47.0**) + `CUVARA_SHARED_GAMELOGIC` | Client-side prediction driver | implemented, in client |
+| `Runtime.Netcode/` | `Cuvara.DOTS.Netcode` | `CUVARA_NETCODE` — `com.cuvara.netcode` **≥ 0.58.0** | `IEntityView` **and `IEntityPoseView`** over ECS, remote interpolation, network lifecycle events, `EntityPose`, the `NetworkGameEvent` buffer, and Netcode's `IEntityAnimationReceiver` seam | implemented, in client |
+| `Runtime.Netcode.Prediction/` | `Cuvara.DOTS.Netcode.Prediction` | `CUVARA_NETCODE` (`com.cuvara.netcode` **≥ 0.58.0**) + `CUVARA_SHARED_GAMELOGIC` | Client-side prediction driver | implemented, in client |
 | `Runtime.GameLogic/` | `Cuvara.DOTS.GameLogic` | `CUVARA_SHARED_GAMELOGIC` | `ISimulationModel` over `Shared.GameLogic` | implemented, in client |
 | `Runtime.DI/` | `Cuvara.DOTS.DI` | `CUVARA_DOTS_VCONTAINER` (+ optional `CUVARA_DOTS_MESSAGEPIPE`, `CUVARA_NETCODE`) | `RegisterDotsViews`, `RegisterDotsMessaging`, `RegisterSimulationModel`, `RegisterDotsNetworkLifecycle` | compile-checked only |
 | `Runtime.GameFoundation/` | `Cuvara.DOTS.GameFoundation` | UniT pooling + resources + UniTask | `IViewAssetProvider` over `IAssetsManager` + `IObjectPoolManager` | compile-checked only |
@@ -37,9 +37,14 @@ exists to prove it. The dependency arrow between this package and `com.cuvara.ne
 
 ## Netcode adapter
 
-With `com.cuvara.netcode` ≥ 0.40.0 installed, `Cuvara.DOTS.Netcode` supplies a
+With `com.cuvara.netcode` ≥ 0.58.0 installed, `Cuvara.DOTS.Netcode` supplies a
 `Cuvara.Netcode.View.IEntityView` that presents replicated entities as ECS entities driven through
 this package's own view pipeline.
+
+Animation receivers implement `Cuvara.Netcode.Presentation.Animation.IEntityAnimationReceiver`
+from `Cuvara.Netcode.Runtime`; the former `Cuvara.DOTS.Netcode` interface has been removed.
+See [the migration notes](CHANGELOG.md#migration). Below netcode 0.58.0, the adapter and
+prediction assemblies compile out.
 
 ```csharp
 var resolver = new TypeArchetypeResolver(
@@ -255,7 +260,7 @@ Or **Window › Package Manager › + › Add package from git URL**:
 `https://github.com/Cuvara/UnityDots.git#v0.35.1`.
 
 Optional packages are resolved by *your* manifest, not by this package's `package.json`:
-`com.cuvara.netcode` (`https://github.com/Cuvara/Netcode.git#v0.57.0`),
+`com.cuvara.netcode` (`https://github.com/Cuvara/Netcode.git#v0.58.0`),
 `com.rpgmmo.shared-gamelogic` (`https://github.com/Cuvara/rpg-mmo-server.git?path=/backend/gameserver-dotnet/Shared.GameLogic#sgl-v0.14.0`),
 VContainer, MessagePipe, UniT, `com.unity.physics`.
 
@@ -288,7 +293,7 @@ each asserting a **test-count floor per assembly** (a green run over zero tests 
 |---|---|---|
 | no optional packages | — | all three must be absent |
 | netcode absent | `sgl-v0.14.0` | GameLogic ≥ 44; Netcode/Prediction absent |
-| netcode present | `com.cuvara.netcode#v0.57.0`, `sgl-v0.14.0`, OpenUPM scope | Netcode ≥ 120, Prediction ≥ 37, GameLogic ≥ 44 |
+| netcode present | `com.cuvara.netcode#v0.58.0`, `sgl-v0.14.0`, OpenUPM scope | Netcode ≥ 120, Prediction ≥ 37, GameLogic ≥ 44 |
 
 Not covered by any row: `Cuvara.DOTS.DI`, `Cuvara.DOTS.GameFoundation`, `Cuvara.DOTS.Physics`,
 `Cuvara.DOTS.Editor`, Android/IL2CPP, WebGL. There are **no measured performance figures** in this
@@ -335,7 +340,7 @@ Optional, resolved by your project:
 
 | Package | Enables | Define |
 |---|---|---|
-| `com.cuvara.netcode` **≥ 0.40.0** | `Cuvara.DOTS.Netcode` (+ `.Prediction` with shared-gamelogic and netcode **≥ 0.47.0**: `ack_applied_tick` and `PredictionClockSteering`) | `CUVARA_NETCODE` |
+| `com.cuvara.netcode` **≥ 0.58.0** | `Cuvara.DOTS.Netcode` (+ `.Prediction` with shared-gamelogic: `ack_applied_tick` and `PredictionClockSteering`) | `CUVARA_NETCODE` |
 | `com.rpgmmo.shared-gamelogic` | `Cuvara.DOTS.GameLogic`, `Cuvara.DOTS.Netcode.Prediction` | `CUVARA_SHARED_GAMELOGIC` |
 | `jp.hadashikick.vcontainer` | `Cuvara.DOTS.DI` | `CUVARA_DOTS_VCONTAINER` |
 | `com.cysharp.messagepipe` | MessagePipe forwarding inside `Cuvara.DOTS.DI` | `CUVARA_DOTS_MESSAGEPIPE` |

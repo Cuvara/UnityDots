@@ -1,14 +1,10 @@
 # Support matrix
 
-What is in `com.cuvara.dots` **as of the source on branch
-`chore/packages/s24-packages-catchup-dots-vectors-0140` (S24, based on `origin/main` `a02b129`;
-release 0.35.1, tag `v0.35.1` = `1f87b69`, plus CI-pin, test and docs changes after the tag)**,
-classified by how far each feature actually goes. After the tag these paths changed:
-`.github/workflows/ci.yml`, `CHANGELOG.md`, `README.md`, `Documentation~/OPENUPM.md`,
-`Documentation~/SUPPORT-MATRIX.md`, `Documentation~/SUPPORT-POLICY.md`, the new
-`Tests/Editor.GameLogic/GoldenVectorPinTests.cs` and the visibility of `GoldenMovementVectors` in
-`Tests/Editor.GameLogic/GoldenMovementVectors.cs`. `Runtime*/`, `Editor/` and `Samples~/` are
-byte-identical to the `v0.35.1` tag; `Tests/` is not. Last refreshed 2026-12-25.
+What is in `com.cuvara.dots` **as of the Unreleased source after release 0.35.1
+(tag `v0.35.1` = `1f87b69`)**, classified by how far each feature actually goes.
+The G9 migration consumes Netcode's shared animation contract and raises the netcode
+asmdef gates and CI pin to 0.58.0. Runtime, tests and samples have changed since that tag;
+the client integration observations below retain their recorded revisions.
 
 Written from the tree and cross-checked against:
 
@@ -16,9 +12,9 @@ Written from the tree and cross-checked against:
   **6000.6.7f1**, whose manifest pins `https://github.com/Cuvara/UnityDots.git#v0.35.1` (with
   `com.cuvara.netcode` `#v0.57.0`, `com.cuvara.uitoolkit` `#v0.12.0` and `sgl-v0.14.0` in that same manifest).
   The per-row client integration claims in section 2 were read at client `b9b9720` and not re-read at `4e802cf`;
-- the CI workflow `.github/workflows/ci.yml`, whose rows pin `com.cuvara.netcode` **`v0.57.0`** and
-  `com.rpgmmo.shared-gamelogic` **`sgl-v0.14.0`**. Both pins now equal the client's; there is no
-  lag (see `SUPPORT-POLICY.md`).
+- the CI workflow `.github/workflows/ci.yml`, whose rows pin `com.cuvara.netcode` **`v0.58.0`** and
+  `com.rpgmmo.shared-gamelogic` **`sgl-v0.14.0`**. Netcode is one minor ahead of the recorded
+  client manifest; SGL is equal (see `SUPPORT-POLICY.md`).
 
 The package targets Unity **6000.6.7f1** (`package.json` `unity` `6000.6`) and the Entities 6.6
 package line; §3 and §4 below describe that line. Where an earlier README, ROADMAP or CHANGELOG line
@@ -69,7 +65,7 @@ read from `origin/develop` at `b9b9720`. All paths below `Assets/` are in the cl
 | Netcode adapter (`DotsEntityView`, drain system, `NetworkEntity*` components, `TypeArchetypeResolver`) | implemented, integrated in client | `Runtime.Netcode` | `NetworkEntityViewTests` (24), `TypeArchetypeResolverTests` (14), `SnapshotSpaceMappingTests` (5), `NetcodeSystemLayoutTests` (7) | `new DotsEntityView(…)`, `DotsNetcodeBootstrap.Install` and `WorldViewBinder` in `EcsSessionInstallation.cs` |
 | Ingestion queue and metrics (`NetworkViewCommand`, `NetworkViewCommandSystem`, `NetworkIngestionMetrics` on `DotsEntityView.Metrics`, single-producer rule, stale-command drop on reset) | implemented | `Runtime.Netcode` | `SnapshotIngestionTests` (13) | runs inside the client's `DotsEntityView`; **no client read of `Metrics`** |
 | ECS remote interpolation (`SetStateAtTick`, `SnapshotSample`, `RemoteInterpolationSystem`, clock) | implemented; **timed path not used by the client** | `Runtime.Netcode` | `RemoteInterpolationTests` (9) | `DotsNetcodeBootstrap.Install` creates the interpolation systems, but the client has **no call site of `SetStateAtTick`**: states reach the adapter untimed (`DotsEntityView.SetState` enqueues tick 0), which `NETCODE-INTEGRATION.md` says writes the transform directly with no interpolation |
-| Entity pose, animation seam and game events in ECS (`EntityPose`, `EntityPoseViewSystem`, `IEntityAnimationReceiver`, `NetworkGameEvent` buffer) | implemented | `Runtime.Netcode` | `EntityPoseAndEventTests` (20) | `DotsEntityView` implements netcode's `IEntityPoseView`, which `WorldViewBinder` detects; **no client consumer** of `EntityPose`, `NetworkGameEvent` or `IEntityAnimationReceiver`; sample consumer `Samples~/AnimationAndEvents` |
+| Entity pose, animation seam and game events in ECS (`EntityPose`, `EntityPoseViewSystem`, `IEntityAnimationReceiver`, `NetworkGameEvent` buffer) | implemented | `Runtime.Netcode`; animation interface from `Cuvara.Netcode.Presentation.Animation` in `Cuvara.Netcode.Runtime` | `EntityPoseAndEventTests` (20) | `DotsEntityView` implements netcode's `IEntityPoseView`, which `WorldViewBinder` detects; **no client consumer** of `EntityPose`, `NetworkGameEvent` or `IEntityAnimationReceiver`; sample consumer `Samples~/AnimationAndEvents` |
 | Client-side prediction driver (`LocalPredictionSystem`, `PredictedTransform`, `ReconciliationAnchor`, `LocalNetworkEntity`, clock steering) | implemented, integrated in client | `Runtime.Netcode.Prediction` | `LocalPredictionSystemTests` (19 + 3 `[TestCase]`), `PredictionGroupLayoutTests` (4), `PredictionOwnershipTests` (6), `LocalPredictionClockAndOffsetTests` (5) = 37 | `DotsPredictionBootstrap.Install` (when the session has a predictor), `NoteInputSent`, `TryGetClockSteering` in `EcsSessionInstallation.cs` and `InstallationInputPort.cs` |
 | Network lifecycle events (`NetworkEntitySpawned`/`Despawned`, `NetworkEntityLifecycle`, `Uninstall(destroyMirrors)`, `RegisterDotsNetworkLifecycle`) | implemented, integrated in client (published since 0.28.0; declared but never published in 0.27.x) | `Runtime.Netcode/EntityLifecycleEvents.cs`, `NetworkEntityLifecycle.cs`, drain; `Runtime.DI/NetworkLifecycleVContainer.cs` | `NetworkLifecycleEventTests` (15), `NetworkEntityLifecycleTests` (9); `RegisterDotsNetworkLifecycle` has no test | `EcsSessionInstallation.cs:537` subscribes `view.Lifecycle.Subscribe((NetworkEntitySpawned spawned) => …)` to tag the local mirror `CameraFollowTarget`, under `EnableCameraFollow` (`enableCameraFollow` is 1 in `MainScene.unity`; subscription disposed at `:317`); `DotsNetcodeBootstrap.Uninstall(world, destroyMirrors: true)` at `:340`. **No `NetworkEntityDespawned` subscriber and no `RegisterDotsNetworkLifecycle`**; sample consumers `Samples~/NetworkedPrediction/NetworkLifecycleLog.cs` and `PhaseBShowcase` |
 | View overlay feed (`ViewOverlayAnchor`, `ViewOverlayBuffer`, `ViewOverlaySystem`, `ViewOverlayProjection`, `ViewOverlayReconciler<T>`, `IViewOverlayPresenter<T>`) | implemented — producer never stale on an empty set, entries carry `Entity`; the consumer contract (world→screen owner, behind-camera, distance, cadence, recycling) is specified and helper-implemented; the host owns camera and UI | `Runtime/Views` | `ViewOverlayConsumerTests` (13), `ViewOverlayAnchorTests` (5) | not used; sample consumers `HybridViews/HudOverlaysSample` and `PhaseBShowcase` |
@@ -108,18 +104,34 @@ or publishes, who owns what, and how it is torn down.
 
 | | |
 |---|---|
-| Dependencies | core + `com.cuvara.netcode` **≥ 0.40.0** (`versionDefines` in `Cuvara.DOTS.Netcode.asmdef` → `CUVARA_NETCODE`; absent → assembly compiled out). The floor was 0.19.0 through 0.27.1, 0.31.0 in 0.28.0, and 0.40.0 since 0.30.0 (`IEntityPoseView.SetPose`'s fourth parameter). The assembly also references `Shared.GameLogic`, a netcode dependency that the CI rows pin by hand. **No CI row builds against the floor versions**: the netcode rows pin `v0.57.0`. |
+| Dependencies | core + `com.cuvara.netcode` **≥ 0.58.0** (`versionDefines` in `Cuvara.DOTS.Netcode.asmdef` → `CUVARA_NETCODE`; absent or below the floor → assembly compiled out). The floor was 0.19.0 through 0.27.1, 0.31.0 in 0.28.0, 0.40.0 since 0.30.0 (`IEntityPoseView.SetPose`'s fourth parameter), and is 0.58.0 in Unreleased (the shared `IEntityAnimationReceiver` now comes from netcode). The assembly also references `Shared.GameLogic`, a netcode dependency that the CI rows pin by hand. The netcode CI rows pin the floor, `v0.58.0`. |
 | Installation | `DotsNetcodeBootstrap.Install(world, view, interpolation = default)` after `DotsViewBootstrap.Install`. Publishes `NetworkEntityViewReference` (unmanaged, `UnityObjectRef<ManagedReferenceHolder>` to the view), `InterpolationSettings` + `InterpolationTimeline` (blittable, one entity); creates the drain (`NetworkViewCommandSystem`) in `SnapshotApplyGroup`, the two interpolation systems in `ViewInterpolationGroup` and `EntityPoseViewSystem` in `ViewTransformSyncGroup`. Idempotent: a second call replaces the referenced view and re-seeds settings; the timeline is never reset. |
 | Update groups | Drain: `SnapshotApplyGroup` (Initialization). Interpolation clock + evaluator: `ViewInterpolationGroup` (Presentation, before `ViewLifecycleGroup`). Pose to receivers: `ViewTransformSyncGroup`. |
 | Singletons | Requires `NetworkEntityViewReference` (drain), `InterpolationSettings`/`InterpolationTimeline` (interpolation). |
 | Ownership | `DotsEntityView` is the consumer's (session-scoped in the client). The drain owns the id → entity map — the single source of truth for network presence — and the mirror entities it creates. `DotsEntityView.Lifecycle` (`NetworkEntityLifecycle`) is owned by the view; pass a container-owned one to the constructor when using DI. `DotsEntityView.Metrics` (`NetworkIngestionMetrics`) is the view's. |
 | Teardown | `DotsNetcodeBootstrap.Uninstall(world)` removes the singletons and **leaves mirror entities and the drain's map in place**. `Uninstall(world, destroyMirrors: true)` additionally publishes one `NetworkEntityDespawned(Teardown)` per present id, destroys every `NetworkEntity` entity, and empties the map. Contract: `NETWORK-LIFECYCLE.md`. |
 
+**Shared-contract ownership (G9).** UnityDots consumes
+`Cuvara.Netcode.Presentation.Animation.IEntityAnimationReceiver` from `Cuvara.Netcode.Runtime`;
+its former `Cuvara.DOTS.Netcode` copy is removed. ECS still stores retrigger memory per entity
+in `EntityPoseView`. Its rule matches the managed `ActionRetriggerTracker`; G13 guards parity
+between the adapters.
+
+UnityDots has no copies of `Cuvara.Netcode.GameObjects.Pooling.IViewPrefabResolver` or
+`ViewPrefabKey`. The DOTS path maps network descriptors through `INetworkArchetypeResolver`
+to archetypes, then resolves `ViewConfigCatalog` string view keys through `IViewAssetProvider`.
+That is a different layer, so this migration adds no GameObject dependency or adapter.
+The session-core types `SessionResetGate`, `SessionBoundary`, `InputEgress`, `IInputEgressPort`
+and `WorldPresenter` also have no copies here. Removing client copies belongs to a later client
+task, as specified by
+[Netcode ADR 0001](https://github.com/Cuvara/Netcode/blob/v0.58.0/Documentation~/decisions/0001-presentation-contract.md).
+See [CHANGELOG migration notes](../CHANGELOG.md#migration) for the namespace and version change.
+
 ### `Cuvara.DOTS.Netcode.Prediction` — prediction driver
 
 | | |
 |---|---|
-| Dependencies | core + `Cuvara.DOTS.Netcode` + `com.cuvara.netcode` **≥ 0.47.0** (its own `versionDefines`, higher than the adapter's) + `com.rpgmmo.shared-gamelogic` (both defines required). |
+| Dependencies | core + `Cuvara.DOTS.Netcode` + `com.cuvara.netcode` **≥ 0.58.0** (its own `versionDefines`, equal to the adapter's) + `com.rpgmmo.shared-gamelogic` (both defines required). |
 | Installation | `DotsPredictionBootstrap.Install(world, predictor, worldState)` after the adapter. Publishes `LocalPredictionReference` (unmanaged, `UnityObjectRef<ManagedReferenceHolder>` to the predictor, world state and steering; `Install` is the only writer); creates `LocalPredictionSystem` in `PredictionSystemGroup`. `NoteInputSent` and `TryGetClockSteering` are the host's two hooks. |
 | Update groups | `PredictionSystemGroup`, after `SnapshotApplyGroup`, inside `NetcodeSystemGroup`. |
 | Singletons | Requires `LocalPredictionReference`. Finds the local entity by its `LocalNetworkEntity` tag (added at spawn) and claims exactly one local entity's `LocalTransform` by adding `PredictedTransform`. |
@@ -137,7 +149,7 @@ or publishes, who owns what, and how it is torn down.
 
 | | |
 |---|---|
-| Dependencies | core + `jp.hadashikick.vcontainer` (`CUVARA_DOTS_VCONTAINER`). Optional, ignored when compiled out: `Cuvara.DOTS.GameLogic`, `Cuvara.DOTS.Netcode` (`CUVARA_NETCODE`, ≥ 0.40.0), `MessagePipe`(+`.VContainer`, `CUVARA_DOTS_MESSAGEPIPE`), `UniTask`. |
+| Dependencies | core + `jp.hadashikick.vcontainer` (`CUVARA_DOTS_VCONTAINER`). Optional, ignored when compiled out: `Cuvara.DOTS.GameLogic`, `Cuvara.DOTS.Netcode` (`CUVARA_NETCODE`, ≥ 0.58.0), `MessagePipe`(+`.VContainer`, `CUVARA_DOTS_MESSAGEPIPE`), `UniTask`. |
 | API | `RegisterDotsMessaging()` — publishers/subscribers for the five view/chunk messages (MessagePipe adapters or `NullDotsPublisher`). `RegisterDotsViews(viewRoot, world)` — registry, cascade sink, provisioner, and a build callback that runs `DotsViewBootstrap.Install`. `RegisterSimulationModel()`. `RegisterDotsNetworkLifecycle()` — singleton `NetworkEntityLifecycle`, forwarding into MessagePipe when present, itself registered as `IDotsSubscriber<>` when not; requires `CUVARA_NETCODE`. |
 | Ownership / teardown | Root scope owns the registry and provisioner (they outlive scenes); the world defaults to `World.DefaultGameObjectInjectionWorld`. Nothing here disposes the world. Test coverage: `Cuvara.DOTS.Tests.DI` (7 tests, full-stack row) covers `RegisterDotsViews` resolution, root-scope ownership, scope disposal uninstalling the views and the messaging fallbacks. **Not covered:** `RegisterDotsNetworkLifecycle`, `RegisterSimulationModel`, and forwarding through a real MessagePipe broker. |
 
@@ -182,21 +194,22 @@ and:
 |---|---|---|---|---|---|
 | **no optional packages** | — (four Unity pins) | `Runtime`, `Editor` | `Netcode`, `.Prediction`, `GameLogic`, `Physics`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics, DI == 0 | `results-core-only` |
 | **netcode absent** | `com.rpgmmo.shared-gamelogic` `sgl-v0.14.0` | `GameLogic` | `Netcode`, `.Prediction`, `Physics`, `DI`, `GameFoundation` | + GameLogic ≥ 44; Netcode, Prediction, Physics, DI == 0 | `results-without-netcode` |
-| **netcode present** | `com.cuvara.netcode` **`v0.57.0`**, `sgl-v0.14.0`, OpenUPM scope (netcode's own UniTask/VContainer/NuGet) | `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | + Netcode ≥ 120, Prediction ≥ 37; Physics == 0. `DI` **observed only** (VContainer arrives through netcode; MessagePipe does not) | `results-with-netcode` |
+| **netcode present** | `com.cuvara.netcode` **`v0.58.0`**, `sgl-v0.14.0`, OpenUPM scope (netcode's own UniTask/VContainer/NuGet) | `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | + Netcode ≥ 120, Prediction ≥ 37; Physics == 0. `DI` **observed only** (VContainer arrives through netcode; MessagePipe does not) | `results-with-netcode` |
 | **physics present** | `com.unity.physics` **6.6.0** | `Physics`, `Tests.Physics` | `Netcode`, `.Prediction`, `GameLogic`, `DI`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, **Physics ≥ 35**; others == 0 | `results-with-physics` |
-| **full stack** | netcode `v0.57.0`, `sgl-v0.14.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 44, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
+| **full stack** | netcode `v0.58.0`, `sgl-v0.14.0`, VContainer 1.18.0, MessagePipe 1.8.2 (+ `.vcontainer`), UniTask 2.5.11 | `DI`, `Tests.DI`, `Netcode`, `.Prediction`, `GameLogic` | `Physics`, `GameFoundation` | Editor ≥ 100, Runtime ≥ 29, GameLogic ≥ 44, Netcode ≥ 120, Prediction ≥ 37, **DI ≥ 5**; Physics == 0 | `results-full-stack` |
 | **GameFoundation present** | `com.frostbun.unit.pooling` 1.1.2, `.resourcemanagement` 1.1.1, UniTask 2.5.11, VContainer 1.18.0 (OpenUPM `com.frostbun`) | `GameFoundation` | `Netcode`, `.Prediction`, `GameLogic`, `Physics` | Editor ≥ 100, Runtime ≥ 29; GameLogic, Netcode, Prediction, Physics == 0. **No test assembly** — presence is the whole assertion | `results-with-gamefoundation` |
 
-The CI netcode pin (`v0.57.0`) equals the client project's manifest pin at client `4e802cf`; the CI
-SGL pin (`sgl-v0.14.0`) equals the client's `sgl-v0.14.0`: there is no lag. The pins are
+The CI netcode pin (`v0.58.0`) is one minor ahead of the client project's recorded `v0.57.0`
+manifest pin at client `4e802cf`; the CI SGL pin (`sgl-v0.14.0`) equals that manifest's. The pins are
 part of the configuration under test; bump them with the client (see `RELEASE.md › Compatibility
 evidence`) and read the CI pin table in `SUPPORT-POLICY.md`.
 
 **CI result status.** The last completed CI runs listed by `gh run list` (checked 2026-12-25) are
 green on `main` at `e4326b5`, which carries the pins `v0.52.0` / `sgl-v0.7.0`. The S14 topic
 branch moved the pins to `v0.56.0` / `sgl-v0.12.0`; the S16 follow-up moved netcode to `v0.57.0`;
-S24 moved SGL to `sgl-v0.14.0` (the pins in the table). No CI run on `v0.57.0` was listed at that time, so the table states the
-configuration, not a green result.
+S24 moved SGL to `sgl-v0.14.0`. No CI run on `v0.57.0` was listed at that time.
+G9 now pins `v0.58.0` with `sgl-v0.14.0`; verification of that configuration is pending.
+The table states the configuration, not a green result.
 
 ### Test assemblies — mode, gate, what they prove
 

@@ -5,10 +5,11 @@ server entities as ECS entities with interpolation and prediction.
 
 ## Prerequisites
 
-- `com.cuvara.netcode` >= 0.31.0 (enforced by asmdef `versionDefines`; 0.19.0 through 0.27.1)
+- `com.cuvara.netcode` >= 0.58.0 (enforced by asmdef `versionDefines` for the adapter and prediction)
 - `com.cuvara.dots` installed
 
-When netcode is absent, the `Cuvara.DOTS.Netcode` assembly is not compiled and the
+When netcode is absent or older than 0.58.0, the `Cuvara.DOTS.Netcode` and
+`Cuvara.DOTS.Netcode.Prediction` assemblies are not compiled and the
 rest of the package works unchanged.
 
 ## Setup
