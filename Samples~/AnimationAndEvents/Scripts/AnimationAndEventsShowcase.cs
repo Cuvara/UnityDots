@@ -3,6 +3,7 @@ using Cuvara.DOTS.Configuration;
 using Cuvara.DOTS.Groups;
 using Cuvara.DOTS.Netcode;
 using Cuvara.DOTS.Views;
+using Cuvara.Netcode.Presentation.Animation;
 using Cuvara.Netcode.Protocol.Messages;
 using Cuvara.Netcode.Snapshot;
 using Cuvara.Netcode.View;

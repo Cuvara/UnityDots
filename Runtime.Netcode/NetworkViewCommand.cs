@@ -37,7 +37,7 @@ namespace Cuvara.DOTS.Netcode
     /// number to merge them back, which is this field by another name.
     /// </para>
     /// <para>
-    /// Unused fields per kind are the cost — a despawn carries four dead floats. At 15 Hz over an
+    /// Unused fields per kind are the cost — a despawn carries five dead floats. At 15 Hz over an
     /// AOI that is a few kilobytes a second of queue traffic, and the alternative costs an
     /// allocation per command.
     /// </para>
@@ -88,6 +88,13 @@ namespace Cuvara.DOTS.Netcode
         public float X;
 
         public float Y;
+
+        /// <summary>
+        /// Server-space height of the entity's feet, verbatim off the wire. State only. 0 for a
+        /// state that arrived without one (<c>IEntityView.SetState</c>), which places the mirror
+        /// on the plane exactly as before height existed.
+        /// </summary>
+        public float Z;
 
         public int Hp;
 

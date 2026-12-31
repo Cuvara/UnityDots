@@ -1,5 +1,6 @@
 using Cuvara.DOTS.Groups;
 using Cuvara.DOTS.Views;
+using Cuvara.Netcode.Presentation.Animation;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -19,6 +20,11 @@ namespace Cuvara.DOTS.Netcode
     /// wrap), and the memory of what was last shown must be tied to the ENTITY rather than to the
     /// pooled GameObject that is currently drawing it. <see cref="EntityPoseView"/> is that memory
     /// and it dies with the entity.
+    /// </para>
+    /// <para>
+    /// The action-change and retrigger rule matches Netcode's <see cref="ActionRetriggerTracker"/>.
+    /// That tracker is a managed per-entity class, so ECS keeps its memory in
+    /// <see cref="EntityPoseView"/> instead. G13 guards parity between the two adapters.
     /// </para>
     /// <para>
     /// <b>Not Bursted and not a job, deliberately.</b> It calls an interface method on a

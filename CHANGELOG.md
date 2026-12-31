@@ -7,10 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-31
+
+Minor bump for a breaking API move in 0.x: `IEntityAnimationReceiver` now comes from Netcode.
+
+Compatibility: requires `com.cuvara.netcode` >= 0.58.0 for the netcode assemblies
+(`Cuvara.DOTS.Netcode`, `Cuvara.DOTS.Netcode.Prediction`); the core has no netcode dependency.
+Unity 6000.6 floor and all other package pins are unchanged from 0.35.1.
+
 ### Added
 
 - `GoldenVectorPinTests` guard the `sgl-v0.14.0` version floor and the `sgl-v0.13.0` vector files
   `command_opcodes.json` and `custom_fields.json`.
+- `AdapterParityTests` (`Cuvara.DOTS.Tests.Netcode`, 14 `[Test]` methods, 18 NUnit cases) run one
+  synthetic snapshot stream through Netcode v0.58.0's GameObject adapter and the DOTS adapter and
+  compare per-entity state frame by frame: position x, y and z, hp, action and events. Four
+  fault-injection tests corrupt one field in one adapter, for each adapter in turn, and assert the
+  diff reports that field, entity and frame, which proves the test goes red when a field is wired in
+  one adapter only. The red proof also ran against the runtime before the height fix:
+  `TheAdaptersAgreeOnHeight` and `TheAdaptersAgreeOnEveryField` failed with
+  `[f0] mob-1.ServerZ: GameObject=1.5 DOTS=0`.
+- `SnapshotHeightTests` (7 `[Test]` methods) cover `SnapshotSpaceMapping.Up`, `ToWorld(x, y, z)`
+  and the height path through `DotsEntityView` and the drain.
+- The CI `Cuvara.DOTS.Tests.Netcode` test floor (>= 120) is not raised in this release.
 
 ### Fixed
 
@@ -19,24 +38,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   overflow cases in `custom_fields.json` at `sgl-v0.14.0`. It now checks file presence, a non-empty
   object body and the expected top-level keys at text level; full-parser replay stays with
   `com.cuvara.netcode`.
+- `DotsEntityView` now implements Netcode's `IEntityStateView` and carries the server's height `z`
+  to `LocalTransform` on the mapping's up axis. Before, the DOTS adapter flattened every mirror to
+  height 0 while Netcode's GameObject adapter placed it at `z`. `SetState` and `SetStateAtTick`
+  gain overloads that take `z`; the height is buffered and interpolated with x and y.
+  `SnapshotSpaceMapping` gains `Up` (world direction of the server's `+z`; `XZPlane` uses `+Y`,
+  `XYPlane` uses `-Z`), a constructor that takes `up`, and `ToWorld(x, y, z)`. The existing
+  constructor derives `Up` from the plane, and `ToWorld(x, y)` is unchanged.
 
 ### Changed
 
 - CI `com.rpgmmo.shared-gamelogic` pin moves from `sgl-v0.12.0` to `sgl-v0.14.0` in all three rows
-  (netcode absent, netcode present, full stack); it now equals the client pin. Netcode stays at
-  `v0.57.0`. The golden-vector seam replays the 34 `movement.json` vectors at `sgl-v0.14.0`
+  (netcode absent, netcode present, full stack); it now equals the client pin. The netcode pin
+  moves separately (see below). The golden-vector seam replays the 34 `movement.json` vectors at `sgl-v0.14.0`
   (unchanged since `sgl-v0.12.0`).
 - CI `Cuvara.DOTS.Tests.GameLogic` test floor rises from 41 to 44 (the three new pin tests).
-- CI pins `com.cuvara.netcode` at `v0.57.0` (was `v0.56.0`) in the netcode-present and full-stack
-  rows. The SGL pin moves separately (see the SGL bullet above).
+- CI pins `com.cuvara.netcode` at `v0.58.0` (was `v0.57.0`) in the netcode-present and full-stack
+  rows. SGL stays at `sgl-v0.14.0`, matching Netcode v0.58.0.
+- `EntityPoseViewSystem`, its tests and the AnimationAndEvents sample consume Netcode's
+  `Cuvara.Netcode.Presentation.Animation.IEntityAnimationReceiver`. The adapter, prediction,
+  optional DI netcode integration, test and sample asmdef gates now require netcode 0.58.0.
+  ECS keeps per-entity retrigger memory in `EntityPoseView`; the rule matches Netcode's managed
+  `ActionRetriggerTracker`, with cross-adapter parity guarded by G13.
+- Shared-contract audit: UnityDots has no copies of Netcode's
+  `Cuvara.Netcode.GameObjects.Pooling.IViewPrefabResolver` / `ViewPrefabKey` or the session core
+  (`SessionResetGate`, `SessionBoundary`, `InputEgress`, `IInputEgressPort`, `WorldPresenter`).
+  DOTS resolves through `INetworkArchetypeResolver`, `ViewConfigCatalog` string view keys and
+  `IViewAssetProvider`, a different layer; no GameObject adapter dependency is needed. Removing
+  client copies belongs to the later client task in
+  [Netcode ADR 0001](https://github.com/Cuvara/Netcode/blob/v0.58.0/Documentation~/decisions/0001-presentation-contract.md).
 - README install references (Git URL, manifest snippets, testables snippet, status line) and
-  `Documentation~/OPENUPM.md` release references move from `v0.35.0` to `v0.35.1`. The README
+  `Documentation~/OPENUPM.md` release references move from `v0.35.1` to `v0.36.0`. The README
   tested-configurations table, `SUPPORT-MATRIX.md` and `SUPPORT-POLICY.md` state the new CI netcode
-  pin. `Runtime*/`, `Editor/` and `Samples~/` are unchanged and byte-identical to `v0.35.1`
-  (`Tests/` gains `GoldenVectorPinTests` in this release).
+  pin. `Tests/` also gains `GoldenVectorPinTests` in this release.
 - Docs sync to the `sgl-v0.14.0` CI pin: `README.md` (GameLogic floor 44, SGL pin), `SUPPORT-MATRIX.md`
   (SGL pin equals the client pin, seam row and CI rows at 44) and `SUPPORT-POLICY.md` (CI pin
   `sgl-v0.14.0`, engine contract `0.4` read from the tag, no longer behind the client).
+
+### Removed
+
+- The duplicate `Cuvara.DOTS.Netcode.IEntityAnimationReceiver` interface and its asset metadata.
+  The interface now comes from `Cuvara.Netcode.Runtime`.
+
+### Migration
+
+- Upgrade `com.cuvara.netcode` to **0.58.0 or newer** before using `Cuvara.DOTS.Netcode` or
+  `Cuvara.DOTS.Netcode.Prediction`. Below that version, both assemblies compile out through
+  their asmdef gates; the core remains available. Related netcode test/sample gates and the
+  optional DI netcode integration use the same floor.
+- Replace `Cuvara.DOTS.Netcode.IEntityAnimationReceiver` with
+  `Cuvara.Netcode.Presentation.Animation.IEntityAnimationReceiver` in implementations and
+  imports. Add `using Cuvara.Netcode.Presentation.Animation;` and keep the same member:
+  `void OnAction(EntityAction action, bool retriggered)`, where `EntityAction` is
+  `Shared.GameLogic.Components.EntityAction`. Consumer asmdefs using this interface must
+  reference `Cuvara.Netcode.Runtime` directly. The member's behavior and parameters are unchanged.
 
 ## [0.35.1] - 2026-12-25
 

@@ -41,7 +41,7 @@ so no chunk release can drop them. Contracts: `VIEW-PROVISIONING.md`.
 
 ### Netcode adapter
 
-With `com.cuvara.netcode` >= 0.31.0 installed, `DotsNetcodeBootstrap.Install` creates
+With `com.cuvara.netcode` >= 0.58.0 installed, `DotsNetcodeBootstrap.Install` creates
 a `DotsEntityView` that implements `IEntityView`. Server snapshots become ECS entities
 with `NetworkEntity`, `NetworkEntityState`, `ReconciliationAnchor`, and optionally a
 `SnapshotSample` buffer for remote interpolation. Presence is reported through
@@ -88,7 +88,7 @@ Unity 6000.6 or newer — tested on **6000.6.7f1** with the Entities 6.6 package
 | `com.unity.burst` | 2.0.0 | Yes |
 | `com.unity.collections` | 6.6.0 | Yes |
 | `com.unity.mathematics` | 1.4.0 | Yes |
-| `com.cuvara.netcode` | >= 0.31.0 | Optional |
+| `com.cuvara.netcode` | >= 0.58.0 | Optional |
 | `com.rpgmmo.shared-gamelogic` | any | Optional |
 | VContainer | any | Optional |
 | `com.unity.physics` | 6.6.0 (≥ 1.0.0 enables the assembly) | Optional |

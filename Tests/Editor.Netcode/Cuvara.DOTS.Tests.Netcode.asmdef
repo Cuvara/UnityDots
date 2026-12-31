@@ -8,6 +8,7 @@
         "Cuvara.DOTS.Netcode",
         "Shared.GameLogic",
         "Cuvara.Netcode.Runtime",
+        "Cuvara.Netcode.GameObjects",
         "Unity.Entities",
         "Unity.Burst",
         "Unity.Collections",
@@ -31,7 +32,7 @@
     "versionDefines": [
         {
             "name": "com.cuvara.netcode",
-            "expression": "0.40.0",
+            "expression": "0.58.0",
             "define": "CUVARA_NETCODE"
         }
     ],

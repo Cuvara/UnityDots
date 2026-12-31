@@ -13,7 +13,7 @@ namespace Cuvara.DOTS.Netcode
     /// <remarks>
     /// <para>
     /// <b>There is no interpolation arithmetic in this file, and there must never be.</b> The whole
-    /// body of the maths is <c>SnapshotInterpolation.Evaluate</c> in <c>com.cuvara.netcode</c> —
+    /// body of the maths is <c>SnapshotInterpolation.Evaluate3D</c> in <c>com.cuvara.netcode</c> —
     /// bracketing, the tick fraction, the extrapolation cap, the single-sample and empty-buffer
     /// cases. The GameObject path calls that same method over a pooled array; this calls it over
     /// chunk memory. If a lerp ever appears here, the client and the renderer have started keeping
@@ -41,7 +41,7 @@ namespace Cuvara.DOTS.Netcode
     /// <para>
     /// <b>An empty buffer is a legal state, not an error.</b> An entity spawned this frame whose
     /// first state has not arrived, or one whose only states came without a tick, has nothing to
-    /// evaluate; <c>Evaluate</c> reports false and this leaves the transform exactly as the drain
+    /// evaluate; <c>Evaluate3D</c> reports false and this leaves the transform exactly as the drain
     /// left it. That is what keeps the untimed path working unchanged rather than freezing every
     /// entity at the origin.
     /// </para>
@@ -67,13 +67,15 @@ namespace Cuvara.DOTS.Netcode
         {
             // The shared core, over chunk memory. A generic struct argument, so this is a
             // constrained call Burst specialises rather than an interface dispatch that boxes.
-            if (!SnapshotInterpolation.Evaluate(
-                    new SnapshotSampleBuffer(samples), Clock, Config, out var x, out var y))
+            // Evaluate3D: the height is interpolated with x and y. A sample buffered without one
+            // carries Z = 0, so a planar consumer gets the plane position it always did.
+            if (!SnapshotInterpolation.Evaluate3D(
+                    new SnapshotSampleBuffer(samples), Clock, Config, out var x, out var y, out var z))
             {
                 return;
             }
 
-            var position = Mapping.ToWorld(x, y);
+            var position = Mapping.ToWorld(x, y, z);
 
             transform.Position = position;
             localToWorld.Value = float4x4.TRS(
