@@ -1,4 +1,4 @@
-PENDING: PR and CI results follow
+PASS: https://github.com/Cuvara/UnityDots/pull/48, CI green (7/7 jobs pass; 6 Test Results report runs skipping)
 
 # Run report - s40-gameobject-followup / unitydots (integration)
 
@@ -14,7 +14,7 @@ that the g13 verify session tested locally. dfc14bd parents: 7f3d8ba (g9 integra
 |---|---|---|---|
 | g9-dots-shared-contracts | no duplicate contract types left in UnityDots | PASS | `grep -rn "interface IEntityAnimationReceiver\|interface IEntityStateView\|SessionCore"` over all .cs: no definition. All 5 `IEntityAnimationReceiver` users (Runtime.Netcode/EntityPoseViewSystem.cs:130, Samples~/AnimationAndEvents/Scripts/AnimationAndEventsShowcase.cs:324, Tests/Editor.Netcode/AdapterParityTests.cs:1346, Tests/Editor.Netcode/EntityPoseAndEventTests.cs:217) use the Netcode type. Only resolvers left are DOTS-layer `TypeArchetypeResolver`, `TypeMinimapCategoryResolver` (not Netcode copies). |
 | g9-dots-shared-contracts | Migration block present | PASS | CHANGELOG.md:83 `### Migration` inside `## [0.36.0] - 2026-12-31`; package.json version 0.36.0; 8 netcode-gated asmdefs at versionDefines expression 0.58.0; ci.yml:314 and :669 pin `Netcode.git#v0.58.0`. |
-| g9-dots-shared-contracts | CI green with counted jobs | NOT_RUN | UnityDots ci.yml runs on this PR; graded in the CI section. |
+| g9-dots-shared-contracts | CI green with counted jobs | PASS | PR #48 CI: 7/7 jobs pass (6 Unity test configurations + Validate package). |
 | g9-dots-shared-contracts | READY_TO_TAG sent | NOT_RUN | Per g9 lead report, READY_TO_TAG v0.36.0 is sent by the run lead after the PR is green and merged to main (release-ready says releases are tagged from main). Not an integrator action. |
 | g13-parity-test | parity test passes | PASS (local) | g13 verify run at 2985d69 (tree-identical): EditMode `total="461" passed="461" failed="0"`; all 7 `TheAdaptersAgreeOn*` Passed; 14 `[Test]` methods in Tests/Editor.Netcode/AdapterParityTests.cs. CI confirmation in the CI section. |
 | g13-parity-test | red-proof evidence | PASS | red-proof run at 73cbee1 (parity test before the runtime-z fix): `total="138" passed="128" failed="10"`; TheAdaptersAgreeOnHeight, TheAdaptersAgreeOnEveryField, TheAdaptersAgreeOnActionAndAnimation Failed; message `[f0] mob-1.ServerZ: GameObject=1.5 DOTS=0` (CHANGELOG.md:29). Fault-injection tests (4, each adapter in turn) pass in the green run. |
@@ -69,13 +69,24 @@ com.cuvara.dots v0.36.0 tag, which needs this PR merged to main. The run lead au
 READY gate, under the owner's standing approval for PRs in this plan.
 
 ## PR
-- URL: PR_URL_PLACEHOLDER
+- URL: https://github.com/Cuvara/UnityDots/pull/48
 - Title: feat(netcode)!: consume Netcode v0.58.0 contracts and add cross-adapter parity test (0.36.0)
 - Base: main   Head: feat/netcode/s40-gameobject-followup
 
 ## CI
 Command: `gh pr checks <pr> --watch`
-CI_PLACEHOLDER
+| Check | State | Link |
+|---|---|---|
+| Validate package | pass (10s) | https://github.com/Cuvara/UnityDots/actions/runs/53008143460/job/164130914464 |
+| Unity Tests (no optional packages) | pass (6m6s) | https://github.com/Cuvara/UnityDots/actions/runs/53008143460/job/164130914886 |
+| Unity Tests (GameFoundation present) | pass (6m16s) | https://github.com/Cuvara/UnityDots/actions/runs/53008143460/job/164130914912 |
+| Unity Tests (full stack - netcode, VContainer, MessagePipe) | pass (7m45s) | https://github.com/Cuvara/UnityDots/actions/runs/53008143460/job/164130914927 |
+| Unity Tests (netcode present) | pass (7m11s) | https://github.com/Cuvara/UnityDots/actions/runs/53008143460/job/164130914952 |
+| Unity Tests (netcode absent) | pass (8m11s) | https://github.com/Cuvara/UnityDots/actions/runs/53008143460/job/164130915036 |
+| Unity Tests (physics present) | pass (10m21s) | https://github.com/Cuvara/UnityDots/actions/runs/53008143460/job/164130915142 |
+| Test Results (6 report runs, one per configuration) | skipping | - |
+
+Final state: green - 7 of 7 jobs pass, 0 fail, run 53008143460 at a3d6b14.
 
 ## Cost
 - Sessions: 2 integrator sessions (QA, then push and PR); task sessions as listed in the g9 and g13 lead reports
