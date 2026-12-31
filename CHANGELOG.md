@@ -19,6 +19,17 @@ Unity 6000.6 floor and all other package pins are unchanged from 0.35.1.
 
 - `GoldenVectorPinTests` guard the `sgl-v0.14.0` version floor and the `sgl-v0.13.0` vector files
   `command_opcodes.json` and `custom_fields.json`.
+- `AdapterParityTests` (`Cuvara.DOTS.Tests.Netcode`, 14 `[Test]` methods, 18 NUnit cases) run one
+  synthetic snapshot stream through Netcode v0.58.0's GameObject adapter and the DOTS adapter and
+  compare per-entity state frame by frame: position x, y and z, hp, action and events. Four
+  fault-injection tests corrupt one field in one adapter, for each adapter in turn, and assert the
+  diff reports that field, entity and frame, which proves the test goes red when a field is wired in
+  one adapter only. The red proof also ran against the runtime before the height fix:
+  `TheAdaptersAgreeOnHeight` and `TheAdaptersAgreeOnEveryField` failed with
+  `[f0] mob-1.ServerZ: GameObject=1.5 DOTS=0`.
+- `SnapshotHeightTests` (7 `[Test]` methods) cover `SnapshotSpaceMapping.Up`, `ToWorld(x, y, z)`
+  and the height path through `DotsEntityView` and the drain.
+- The CI `Cuvara.DOTS.Tests.Netcode` test floor (>= 120) is not raised in this release.
 
 ### Fixed
 
@@ -27,6 +38,13 @@ Unity 6000.6 floor and all other package pins are unchanged from 0.35.1.
   overflow cases in `custom_fields.json` at `sgl-v0.14.0`. It now checks file presence, a non-empty
   object body and the expected top-level keys at text level; full-parser replay stays with
   `com.cuvara.netcode`.
+- `DotsEntityView` now implements Netcode's `IEntityStateView` and carries the server's height `z`
+  to `LocalTransform` on the mapping's up axis. Before, the DOTS adapter flattened every mirror to
+  height 0 while Netcode's GameObject adapter placed it at `z`. `SetState` and `SetStateAtTick`
+  gain overloads that take `z`; the height is buffered and interpolated with x and y.
+  `SnapshotSpaceMapping` gains `Up` (world direction of the server's `+z`; `XZPlane` uses `+Y`,
+  `XYPlane` uses `-Z`), a constructor that takes `up`, and `ToWorld(x, y, z)`. The existing
+  constructor derives `Up` from the plane, and `ToWorld(x, y)` is unchanged.
 
 ### Changed
 
